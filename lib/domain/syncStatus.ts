@@ -21,7 +21,7 @@ export const isUnderwriterLock = (lock: FileLock | null | undefined) => !!lock &
 /** What the broker sees while an underwriter has the file: no changes of any kind until they release it. */
 export function underwriterLockoutMessage(lock: FileLock): string {
   const who = lock.userName ? `${lock.userName} (underwriter)` : "The underwriter";
-  return `Locked – ${who} has this file open in Encompass. No changes can be made in TPO Layer until underwriting releases it. You can still view everything.`;
+  return `Locked – ${who} has this file open in Encompass. No changes can be made in TPO Layer until underwriting closes the file and issues a new condition sheet. You can still view everything.`;
 }
 
 /** After the underwriter exits the file, it stays locked until underwriting issues a new condition sheet. */
