@@ -16,8 +16,8 @@ Zach is the product owner. He is an expert in wholesale mortgage operations, not
 4. **Income Calculator screen.** The income calculator and the PII redactor live together on the Income Calculator screen (redact the income docs, then calculate and export the MGIC worksheet).
 5. **Documents through DocMagic.** Disclosure and closing packages run through a layer on top of DocMagic (sandbox: a stand-in). Which packages the broker draws and which the lender draws is a **per-partner setting**.
 6. **Encompass file locks.** Encompass lets one user lock a loan file. When Encompass refuses a write because the file is locked, the sync must: keep the change in the TPO layer and queue it; retry automatically on a schedule; show the broker "Waiting to sync – file in use" (never "saved" or "synced" until Encompass accepts it); raise an alert if a change stays unsynced past a set time; show who has the file open when the API says; and **never force-release or unlock an Encompass lock**.
-7. **Section-level editing.** Inside the TPO layer, a person edits one section of a loan at a time (each 1003 section, Conditions, Pricing and lock, Fees, ...). A broker and a processor can work on different sections of the same loan at once; a second person can't change a section someone else is active in, and is told who has it. A hold ends when its holder leaves or after a set idle time.
-8. **Underwriter lockout.** When an underwriter has the loan file open (claimed) in Encompass, the file is **completely locked in the TPO layer**: no change of any kind (1003, conditions, uploads, submits, messages, pricing, fees, documents) is accepted, by anyone. Changes are refused, not queued, and the broker is told who has it. Viewing still works. It opens back up only when **both** are true: the underwriter has exited the file in Encompass, **and** a new condition sheet has been issued since they claimed it (an older sheet doesn't count). If Encompass stops answering, the lockout stays on. Locks held by anyone else follow rule 6 (changes wait). Underwriter's work in Encompass keeps flowing into the TPO layer.
+7. **Section-level editing.** Inside the TPO layer, a person edits one section of a loan at a time (each 1003 section, Conditions, Pricing and lock, Fees, ...). A broker and a processor can work on different sections of the same loan at once; a second person can't change a section someone else is active in, and is told who has it. A hold ends when its holder leaves or after a set idle time. Chat and condition messages need no hold.
+8. **Underwriter lockout.** When an underwriter has the loan file open (claimed) in Encompass, the file is **completely locked in the TPO layer**: no change of any kind (1003, conditions, uploads, submits, pricing, fees, documents) is accepted, by anyone. **Exception (Zach, 2026-12-16): the loan chat and condition messages stay open**: they are conversation, not changes to the loan file. Changes are refused, not queued, and the broker is told who has it. Viewing still works. It opens back up only when **both** are true: the underwriter has exited the file in Encompass, **and** a new condition sheet has been issued since they claimed it (an older sheet doesn't count). If Encompass stops answering, the lockout stays on. Locks held by anyone else follow rule 6 (changes wait). Underwriter's work in Encompass keeps flowing into the TPO layer.
 
 ## Safety rules (no exceptions)
 - **Fake borrower data only.** Never use real PII: real names tied to loans, SSNs, dates of birth, addresses, account numbers or loan numbers. Synthetic loan numbers start with `SBX-`. The sandbox keeps only the last 4 digits of an SSN or account number.
@@ -61,6 +61,7 @@ A change is done only when all of these are true:
 | 6. Encompass file locks | `checks/file-locks.test.ts` |
 | 7. Section-level editing | `checks/section-editing.test.ts` |
 | 8. Underwriter lockout | `checks/underwriter-lockout.test.ts` |
+| Loan chat (spec `specs/loan-chat.md`) | `lib/domain/chat.test.ts`, `checks/loan-chat.test.ts`, `e2e/loan-chat.spec.ts` |
 | Safety: fake data only | `checks/no-real-pii.test.ts` |
 | Safety: no secrets, no production systems, one connector | `checks/safety.test.ts` |
 | Reliability: staging/production, approval-only releases, rollback, error tracking, mainstream tools | `checks/environments.test.ts` |
@@ -107,4 +108,6 @@ Reproduce the bug as a failing test (builder, on `fix/<slug>`) → builder fixes
 ## Lessons Learned
 One line per lesson: what went wrong, and the rule that prevents it. Newest last. Agents may add lines here; only the lessons-keeper removes duplicates. Never edit the rules above from here.
 
-- (none yet)
+- 2026-12-16 tests: a chat test assumed a new message would be newest, but sample messages are stamped later "today" → tests that post messages must post on a later day than the sample data (mockLoans dates are relative to today).
+- 2026-12-16 checks: when rule 8 changed to allow messages, 9 lockout checks broke because they used a message as the trigger → trigger lockout checks with a real loan edit (e.g. a 1003 field), never with chat or messages.
+- 2026-12-16 e2e: Playwright selectOption can't match an option label by pattern → pick options by their text with the pick() helper in e2e/loan-chat.spec.ts.

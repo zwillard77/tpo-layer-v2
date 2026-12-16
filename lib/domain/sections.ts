@@ -15,7 +15,7 @@ import { URLA_SCHEMA, type SectionId } from "./urlaSchema";
 export type EditSection =
   | `1003:${SectionId}`
   | "Conditions" | "Documents" | "Credit" | "AUS" | "Doc packages" | "Fees" | "Pricing and lock"
-  | "Income calculator" | "Initial CD";
+  | "Income calculator" | "Initial CD" | "Chat";
 
 export interface Editor { id: string; name: string; role: string } // role e.g. "Broker", "Processor", "Loan officer"
 export interface SectionClaim { loanId: string; section: EditSection; by: Editor; since: number; lastActive: number } // ms timestamps
@@ -54,7 +54,8 @@ export function sectionOfAction(a: LoanAction): EditSection {
   switch (a.type) {
     case "setUrla": return `1003:${urlaSectionOf(a.path)}`;
     case "addUrlaRow": case "removeUrlaRow": return `1003:${urlaSectionOf(a.list)}`;
-    case "uploadCondition": case "submitConditions": case "message": return "Conditions";
+    case "uploadCondition": case "submitConditions": return "Conditions";
+    case "message": case "chat": return "Chat";
     case "addDoc": case "renameDoc": case "moveDoc": case "reviewDoc": case "describeDoc": case "commentDoc": return "Documents";
     case "reissueCredit": case "orderCredit": return "Credit";
     case "runAus": case "chooseAus": return "AUS";
@@ -66,6 +67,9 @@ export function sectionOfAction(a: LoanAction): EditSection {
     case "registerLoan": return "1003:s1a";
   }
 }
+
+/** Conversations (loan chat, condition messages) aren't edits to the loan file: no section hold, and open during an underwriter lockout. */
+export const isConversation = (a: LoanAction) => a.type === "chat" || a.type === "message";
 
 /* ---------- holding a section ---------- */
 const live = (c: SectionClaim, now: number, idleMins: number) => now - c.lastActive < idleMins * 60_000;

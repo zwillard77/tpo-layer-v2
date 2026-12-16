@@ -29,7 +29,7 @@ export interface Condition {
   messages: Message[];
 }
 
-export interface Message { from: string; text: string; at: string } // at = ISO timestamp
+export interface Message { from: string; text: string; at: string; role?: string } // at = ISO timestamp; role = chat role (Broker, Underwriter, …), older messages have none
 
 export interface SideStatus {
   type: SideType;
@@ -83,6 +83,7 @@ export interface Loan {
   packages: DocPackage[]; // DocMagic document packages, oldest first
   feeQuotes?: FeeQuote[]; // SmartFees quotes, oldest first
   activity: { at: string; text: string }[];                // partner actions, newest last
+  chat?: Message[];                                        // loan chat, oldest first (condition messages live on each condition)
   urla: Urla;                                              // the 1003, as entered
 }
 

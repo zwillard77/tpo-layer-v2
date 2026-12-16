@@ -2,7 +2,8 @@
  * PRODUCT RULE 8: when an underwriter has the file open (claimed) in Encompass, the file is completely locked in the
  * TPO layer: no change of any kind is accepted. Changes are refused, not queued. It opens back up only once the
  * underwriter has exited the file AND a new condition sheet has been issued. Other Encompass users' locks
- * only make changes wait (rule 6).
+ * only make changes wait (rule 6). Chat and condition messages are conversation, not changes, and stay open
+ * (Zach, 2026-12-16; proved in checks/loan-chat.test.ts).
  */
 import { describe, expect, it } from "vitest";
 import type { LoanAction } from "../lib/domain/actions";
@@ -24,13 +25,12 @@ describe("an underwriter has the file in Encompass", () => {
     expect(s.engine.audit(ID)).toEqual([]);
   });
 
-  it("refuses every kind of change, by broker or processor: uploads, submits, messages, fees, pricing, documents", async () => {
+  it("refuses every kind of change to the loan file, by broker or processor: uploads, submits, 1003, fees, pricing, documents (chat stays open: checks/loan-chat.test.ts)", async () => {
     const s = makeSync();
     s.enc.openFile(ID, UNDERWRITER);
     const actions: LoanAction[] = [
       { type: "uploadCondition", condId: "a", fileName: "a.pdf" },
       { type: "submitConditions" },
-      { type: "message", condId: "a", text: "Attached" },
       { type: "addUrlaRow", list: "assets" },
       { type: "setPricing", key: "lockDays", value: 45 },
       { type: "removeFee", id: "x" },
@@ -46,14 +46,14 @@ describe("an underwriter has the file in Encompass", () => {
   it("shows the lockout for the loan so screens can disable editing", async () => {
     const s = makeSync();
     s.enc.openFile(ID, UNDERWRITER);
-    await s.engine.act(ID, { type: "message", condId: "a", text: "Hi" }, ctx(), BROKER);
+    await s.engine.act(ID, { type: "setUrla", path: "assets.0.value", value: "$45,000" }, ctx(), BROKER);
     expect(s.engine.lockout(ID)).toMatch(/You can still view everything\.$/);
   });
 
   it("stays locked after the underwriter exits until a new condition sheet is issued", async () => {
     const s = makeSync();
     s.enc.openFile(ID, UNDERWRITER);
-    await s.engine.act(ID, { type: "message", condId: "a", text: "Hi" }, ctx(), BROKER);
+    await s.engine.act(ID, { type: "setUrla", path: "assets.0.value", value: "$45,000" }, ctx(), BROKER);
     s.enc.closeFile(ID);                                       // exits without issuing conditions
     s.advance(5); await s.engine.tick();
     expect(s.engine.lockout(ID)).toMatch(/^Locked – underwriting is finishing its review \(Sample Underwriter has closed the file in Encompass\)\. Changes open up when the new condition sheet is issued/);
@@ -64,7 +64,7 @@ describe("an underwriter has the file in Encompass", () => {
   it("opens back up once the underwriter has exited AND a new condition sheet is issued, and changes then sync", async () => {
     const s = makeSync();
     s.enc.openFile(ID, UNDERWRITER);
-    await s.engine.act(ID, { type: "message", condId: "a", text: "Hi" }, ctx(), BROKER);
+    await s.engine.act(ID, { type: "setUrla", path: "assets.0.value", value: "$45,000" }, ctx(), BROKER);
     s.enc.issueConditionSheet(ID);
     s.enc.closeFile(ID);
     s.advance(5); await s.engine.tick();                      // the background check notices both
@@ -77,7 +77,7 @@ describe("an underwriter has the file in Encompass", () => {
   it("a new condition sheet issued while the underwriter is still in the file doesn't unlock it until they exit", async () => {
     const s = makeSync();
     s.enc.openFile(ID, UNDERWRITER);
-    await s.engine.act(ID, { type: "message", condId: "a", text: "Hi" }, ctx(), BROKER);
+    await s.engine.act(ID, { type: "setUrla", path: "assets.0.value", value: "$45,000" }, ctx(), BROKER);
     s.enc.issueConditionSheet(ID);
     s.advance(5); await s.engine.tick();
     expect(s.engine.lockout(ID)).toMatch(/^Locked – Sample Underwriter \(underwriter\) has this file open/);
@@ -90,7 +90,7 @@ describe("an underwriter has the file in Encompass", () => {
     s.enc.issueConditionSheet(ID);                            // an earlier sheet, before this review
     await s.engine.pull();
     s.enc.openFile(ID, UNDERWRITER);
-    await s.engine.act(ID, { type: "message", condId: "a", text: "Hi" }, ctx(), BROKER);
+    await s.engine.act(ID, { type: "setUrla", path: "assets.0.value", value: "$45,000" }, ctx(), BROKER);
     s.enc.closeFile(ID);
     s.advance(5); await s.engine.tick();
     expect(s.engine.lockout(ID)).not.toBeNull();
@@ -104,13 +104,13 @@ describe("an underwriter has the file in Encompass", () => {
     await s.engine.act(ID, { type: "setUrla", path: "assets.0.value", value: "$45,000" }, ctx(), BROKER); // TPO layer has seen the file
     s.enc.openFile(ID, UNDERWRITER);
     s.advance(5); await s.engine.tick();
-    expect((await s.engine.act(ID, { type: "message", condId: "a", text: "Hi" }, ctx(), BROKER)).lockedOut).toBe(true);
+    expect((await s.engine.act(ID, { type: "setUrla", path: "assets.0.value", value: "$45,000" }, ctx(), BROKER)).lockedOut).toBe(true);
   });
 
   it("the new condition sheet is recorded in the loan's activity and audit log", async () => {
     const s = makeSync();
     s.enc.openFile(ID, UNDERWRITER);
-    await s.engine.act(ID, { type: "message", condId: "a", text: "Hi" }, ctx(), BROKER);
+    await s.engine.act(ID, { type: "setUrla", path: "assets.0.value", value: "$45,000" }, ctx(), BROKER);
     s.enc.issueConditionSheet(ID);
     s.enc.closeFile(ID);
     await s.engine.pull();
@@ -121,7 +121,7 @@ describe("an underwriter has the file in Encompass", () => {
   it("stays locked if Encompass stops answering after the underwriter exits (fails safe)", async () => {
     const s = makeSync();
     s.enc.openFile(ID, UNDERWRITER);
-    await s.engine.act(ID, { type: "message", condId: "a", text: "Hi" }, ctx(), BROKER);
+    await s.engine.act(ID, { type: "setUrla", path: "assets.0.value", value: "$45,000" }, ctx(), BROKER);
     s.enc.issueConditionSheet(ID);
     s.enc.closeFile(ID);
     s.enc.setOffline(true);
@@ -132,7 +132,7 @@ describe("an underwriter has the file in Encompass", () => {
   it("stays locked if Encompass stops answering while the underwriter has the file (fails safe)", async () => {
     const s = makeSync();
     s.enc.openFile(ID, UNDERWRITER);
-    await s.engine.act(ID, { type: "message", condId: "a", text: "Hi" }, ctx(), BROKER);
+    await s.engine.act(ID, { type: "setUrla", path: "assets.0.value", value: "$45,000" }, ctx(), BROKER);
     s.enc.setOffline(true);
     const r = await s.engine.act(ID, { type: "setUrla", path: "borrowers.0.current.zip", value: "60614" }, ctx(), BROKER);
     expect(r).toMatchObject({ ok: false, lockedOut: true });
