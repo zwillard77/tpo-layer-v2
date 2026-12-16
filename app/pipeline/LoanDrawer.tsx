@@ -18,6 +18,8 @@ import LoanDocPackages, { packagesBadge } from "./LoanDocPackages";
 import { exportMismo } from "@/lib/los/mismo";
 import { downloadText } from "./NewLoan";
 import LoanDocuments, { uploadWith } from "./LoanDocuments";
+import LoanChat, { viewerSide } from "./LoanChat";
+import { chatThread, unreadCount } from "@/lib/domain/chat";
 import type { useViewer } from "./viewer";
 import { newCount } from "@/lib/domain/docs";
 type Viewer = ReturnType<typeof useViewer>;
@@ -49,10 +51,11 @@ function Upload({ label, what, onFile, small, primary }: { label: string; what: 
   );
 }
 
-type Tab = "overview" | "conditions" | "documents" | "activity" | "pricing" | "fees" | "compliance" | "credit" | "aus" | "income" | "packages" | SectionId;
+type Tab = "overview" | "conditions" | "chat" | "documents" | "activity" | "pricing" | "fees" | "compliance" | "credit" | "aus" | "income" | "packages" | SectionId;
 
 export default function LoanDrawer({ loan: l, ctx, viewer, onClose, act }: { loan: Loan; ctx: Ctx; viewer: Viewer; onClose: () => void; act: Act }) {
   const nNew = newCount(viewer.role, l, viewer.seen);
+  const chatAll = chatThread(l).length, chatNew = unreadCount(l.id, chatThread(l), viewerSide(viewer), viewer.seen);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLElement>(null);
   const [tab, setTabState] = useState<Tab>("overview");
@@ -78,6 +81,7 @@ export default function LoanDrawer({ loan: l, ctx, viewer, onClose, act }: { loa
     { g: "Loan file", items: [
       { id: "overview", label: "Overview" },
       { id: "conditions", label: "Conditions", badge: openN ? { text: String(openN), cls: ready.length || l.conditions.some((c) => c.status === "Outstanding" || c.status === "Rejected") ? "acc" : "" } : null },
+      { id: "chat", label: "Chat", badge: chatNew ? { text: `${chatNew} new`, cls: "acc" } : chatAll ? { text: String(chatAll), cls: "" } : null },
       { id: "documents", label: "Documents", badge: nNew ? { text: `${nNew} new`, cls: "acc" } : l.docs.length ? { text: String(l.docs.length), cls: "" } : null },
       { id: "activity", label: "Activity" },
     ] },
@@ -167,6 +171,7 @@ export default function LoanDrawer({ loan: l, ctx, viewer, onClose, act }: { loa
     </>
   );
   else if (tab === "activity") body = <Activity l={l} />;
+  else if (tab === "chat") body = <LoanChat loan={l} viewer={viewer} act={act} go={(t) => setTab(t as Tab)} />;
   else if (tab === "documents") body = <LoanDocuments loan={l} act={act} viewer={viewer} go={(t) => setTab(t as Tab)} />;
   else if (tab === "credit") body = <LoanCredit loan={l} ctx={ctx} act={act} go={(t) => setTab(t as Tab)} />;
   else if (tab === "packages") body = <LoanDocPackages loan={l} ctx={ctx} act={act} viewer={viewer} go={(t) => setTab(t as Tab)} />;

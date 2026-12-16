@@ -30,7 +30,7 @@ const MAX_VALUE = 120;
 export function describeAction(a: LoanAction): string {
   const names: Partial<Record<LoanAction["type"], string>> = {
     uploadCondition: "Uploaded a document to a condition", submitConditions: "Submitted conditions to underwriting",
-    message: "Messaged the underwriter", uploadIcdItem: "Uploaded an Initial CD sign-off item", orderIcd: "Ordered the Initial CD",
+    message: "Messaged the underwriter", chat: "Posted in the loan chat", uploadIcdItem: "Uploaded an Initial CD sign-off item", orderIcd: "Ordered the Initial CD",
     setUrla: "Edited the 1003", addUrlaRow: "Added a row to the 1003", removeUrlaRow: "Removed a row from the 1003",
     lockLoan: "Locked the rate", extendLock: "Extended the rate lock", relock: "Relocked the loan", selectRate: "Chose a rate",
     setLoanAmount: "Changed the loan amount", setPricing: "Changed a pricing input", setPricingFact: "Changed a pricing input",
@@ -53,6 +53,8 @@ function leaves(v: unknown, path: string, out: Map<string, string>) {
 function label(l: Loan, path: string): string {
   if (path.startsWith("urla.")) return `1003 ${fieldLabel(l, path.slice(5))}`;
   if (path === "stage") return "Loan status";
+  const chat = path.match(/^chat\.(\d+)\.(\w+)/);
+  if (chat) return `Chat message ${+chat[1] + 1}: ${chat[2]}`;
   const cond = path.match(/^conditions\.(\d+)\.(\w+)/);
   if (cond) return `Condition "${l.conditions[+cond[1]]?.text ?? +cond[1] + 1}": ${cond[2]}`;
   return path.replace(/\.(\d+)\./g, (_m, n) => ` ${+n + 1} `).replace(/\./g, " · ");

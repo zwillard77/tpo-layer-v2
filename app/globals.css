@@ -764,3 +764,23 @@ table.signers{margin-top:8px} table.signers td{vertical-align:middle}
 .ptgridhead .ptsrc{display:inline-block}
 @media (max-width:900px){.ptree{grid-template-columns:1fr}.ptnav{position:static}}
 .pttable td:nth-child(2){padding-right:28px}
+
+/* ---------- loan chat (app/pipeline/LoanChat.tsx) ---------- */
+.chatbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.chathead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.chathead h3{margin:0;font-size:15px}.chathead .muted{font-size:12.5px}
+.chat{list-style:none;margin:0;padding:8px 2px;display:flex;flex-direction:column;gap:10px;max-height:58vh;min-height:160px;overflow-y:auto;background:var(--sunk);border-radius:10px}
+.chatempty{padding:20px;text-align:center}
+.bubble{max-width:78%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.45;margin:0 8px}
+.bubble.theirs{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bubble.mine{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+.bmeta{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11.5px;opacity:.85;margin-bottom:2px}.bmeta b{font-size:12px}
+.btext{white-space:pre-wrap;overflow-wrap:anywhere}
+.ctag{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:fit-content;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;margin:2px 0 4px;background:var(--accent-soft);color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bubble.mine .ctag{background:rgba(255,255,255,.22);color:inherit}
+.ctag:focus-visible{outline:2px solid var(--accent)}
+.chatform{display:flex;flex-direction:column;gap:6px}
+.chatopts{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12.5px;color:var(--muted)}.chatopts label{display:flex;gap:6px;align-items:center}
+.chatopts select{max-width:280px}
+.chatsend{display:flex;gap:8px;align-items:flex-end}.chatsend textarea{flex:1;resize:vertical;min-height:44px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.chatclosed{margin:0}
+.chatnew{display:inline-block;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:0 7px}

@@ -1,5 +1,7 @@
 "use client";
 
+import { chatThread, unreadCount } from "@/lib/domain/chat";
+import { viewerSide } from "./LoanChat";
 import { clearFiles } from "@/lib/los/docStore";
 import { useViewer } from "./viewer";
 import { usePartner } from "./partnerSetup";
@@ -197,7 +199,7 @@ export default function Pipeline({ loans: baseLoans, settings, partner, initialN
                     return (
                       <tr key={l.id} tabIndex={0} onClick={() => setOpenId(l.id)} onKeyDown={(e) => e.key === "Enter" && setOpenId(l.id)}
                         className={closedOut(l) ? "closed" : m ? `icd-${m.sev === "late" ? "late" : "warn"}` : ""}>
-                        <td className="borrower"><b>{l.borrower}</b><span className="mono">{l.id}</span></td>
+                        <td className="borrower"><b>{l.borrower}</b><span className="mono">{l.id}</span>{(() => { const n = unreadCount(l.id, chatThread(l), viewerSide(viewer), viewer.seen); return n ? <span className="chatnew">{n} new message{n === 1 ? "" : "s"}</span> : null; })()}</td>
                         <td className="stagecell"><SideChip l={l} /><span className="stage-name">{STAGES[l.stage].name}</span><StageBar l={l} /></td>
                         <td><AgeBadge l={l} ctx={ctx} /></td>
                         <td><TurnChip l={l} /></td>

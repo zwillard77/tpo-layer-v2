@@ -7,6 +7,7 @@
  * runAction() does both. The LOS layer replays saved actions with apply() only, because a
  * check that passed when the action happened (e.g. "before the 4 PM cutoff") must not be re-judged later.
  */
+import { chatProblem, isChatRole, type ChatRole } from "./chat";
 import type { AusEngine, CocReason, DocPackage, DocPackageKind, IncomeLoanType, IncomeRecord, Condition, CreditReport, DocFolder, Loan, LoanDoc, PriceAdj, PricingInputs, LoanFee } from "../los/types";
 import { productById } from "../pricing/products";
 import { eligibility } from "../pricing/engine";
@@ -41,6 +42,7 @@ export type LoanAction = (
   | { type: "uploadCondition"; condId: string; fileName: string; file?: FileMeta }
   | { type: "submitConditions" }
   | { type: "message"; condId: string; text: string }
+  | { type: "chat"; text: string; condId?: string; who: { name: string; role: ChatRole } } // loan chat (lib/domain/chat.ts)
   | { type: "uploadIcdItem"; item: IcdItem; fileName: string; file?: FileMeta }
   | { type: "addDoc"; folder: DocFolder; name: string; file: FileMeta; docId?: string } // docId = new version of that document
   | { type: "renameDoc"; docId: string; name: string }
@@ -142,7 +144,12 @@ export function check(l: Loan, a: LoanAction, c: Ctx): string | null {
       const t = a.text.trim();
       if (!t) return "Type a message first.";
       if (t.length > MAX_MESSAGE) return `Keep messages under ${MAX_MESSAGE} characters.`;
-      return null;
+      return chatProblem(t);
+    }
+    case "chat": {
+      if (a.condId && !cond(l, a.condId)) return "That condition isn't on this loan.";
+      if (!a.who?.name?.trim() || !isChatRole(a.who.role)) return "Only brokers, processors and lender staff can post in the loan chat.";
+      return chatProblem(a.text);
     }
     case "uploadIcdItem": {
       if (!ALLOWED_FILE.test(a.fileName)) return "Upload a PDF, JPG, PNG or TIFF file.";
@@ -467,6 +474,14 @@ export function apply(l: Loan, a: LoanAction, at: string, mins: number): { loan:
       x.messages.push({ from: "You", text: a.text.trim(), at });
       log(`Messaged the underwriter about: ${x.text}`);
       note = "Message sent to the underwriter.";
+      break;
+    }
+    case "chat": {
+      // A condition-tagged message lives on the condition (so it shows there too); others go in the loan chat.
+      const m = { from: a.who.name.trim(), role: a.who.role, text: a.text.trim(), at };
+      if (a.condId) cond(loan, a.condId)!.messages.push(m);
+      else loan.chat = [...(loan.chat ?? []), m];
+      note = "Message posted.";
       break;
     }
     case "uploadIcdItem": {

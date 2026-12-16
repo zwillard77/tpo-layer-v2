@@ -29,7 +29,7 @@ import { EncompassFileLocked, EncompassUnavailable, type EncCondition, type Enco
 import { baselineOf, type Baseline, type LoanRecord, type TpoStore } from "./store";
 import { runAction, type LoanAction, type Result } from "../domain/actions";
 import type { Ctx } from "../domain/pipeline";
-import { claimSection, releaseSection, activeClaims, sectionOfAction, type EditSection, type Editor, type SectionClaim } from "../domain/sections";
+import { claimSection, releaseSection, activeClaims, isConversation, sectionOfAction, type EditSection, type Editor, type SectionClaim } from "../domain/sections";
 import { awaitingConditionSheetMessage, isUnderwriterLock, syncBadge, underwriterLockoutMessage, type FileLock, type SyncBadge, type SyncState } from "../domain/syncStatus";
 import { getPath, setPath } from "../domain/urla";
 import { auditId, describeAction, describeChanges } from "./audit";
@@ -218,11 +218,15 @@ export function createSyncEngine(o: { store: TpoStore; connector: EncompassConne
 
     async act(loanId, action, ctx, editor) {
       const section = sectionOfAction(action);
-      await refreshLock(loanId);
-      const locked = lockoutOf(store.get(loanId));
-      if (locked) return { ok: false, error: locked, section, lockedOut: true };
-      const held = engine.claim(loanId, section, editor);
-      if (!held.ok) return { ok: false, error: held.message, section };
+      // Chat and condition messages are conversation, not changes to the loan file (Zach, 2026-12-16):
+      // they stay open during an underwriter lockout and never need a section hold.
+      if (!isConversation(action)) {
+        await refreshLock(loanId);
+        const locked = lockoutOf(store.get(loanId));
+        if (locked) return { ok: false, error: locked, section, lockedOut: true };
+        const held = engine.claim(loanId, section, editor);
+        if (!held.ok) return { ok: false, error: held.message, section };
+      }
       const rec = store.get(loanId);
       if (!rec) return { ok: false, error: `No loan ${loanId}`, section };
       const res = runAction(rec.loan, action, ctx);
