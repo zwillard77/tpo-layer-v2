@@ -171,7 +171,7 @@ export default function LoanDrawer({ loan: l, ctx, viewer, onClose, act }: { loa
     </>
   );
   else if (tab === "activity") body = <Activity l={l} />;
-  else if (tab === "chat") body = <LoanChat loan={l} viewer={viewer} act={act} go={(t) => setTab(t as Tab)} />;
+  else if (tab === "chat") body = <LoanChat loan={l} viewer={viewer} act={act} today={ctx.now.day} go={(t) => setTab(t as Tab)} />;
   else if (tab === "documents") body = <LoanDocuments loan={l} act={act} viewer={viewer} go={(t) => setTab(t as Tab)} />;
   else if (tab === "credit") body = <LoanCredit loan={l} ctx={ctx} act={act} go={(t) => setTab(t as Tab)} />;
   else if (tab === "packages") body = <LoanDocPackages loan={l} ctx={ctx} act={act} viewer={viewer} go={(t) => setTab(t as Tab)} />;

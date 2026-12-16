@@ -7,8 +7,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { Loan } from "@/lib/los/types";
 import type { LoanAction } from "@/lib/domain/actions";
-import { CHAT_ROLES, MAX_CHAT, chatKey, chatThread, type ChatRole, type ChatSide } from "@/lib/domain/chat";
-import { closedOut } from "@/lib/domain/stages";
+import { CHAT_ROLES, MAX_CHAT, chatClosedReason, chatKey, chatOpenThrough, chatThread, type ChatRole, type ChatSide } from "@/lib/domain/chat";
+import { fmt, toDate } from "@/lib/domain/calendar";
 import type { useViewer } from "./viewer";
 
 type Act = (a: LoanAction) => boolean;
@@ -25,7 +25,7 @@ function when(iso: string) {
   return isNaN(+d) ? iso : d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
-export default function LoanChat({ loan: l, viewer, act, go }: { loan: Loan; viewer: Viewer; act: Act; go: (tab: string) => void }) {
+export default function LoanChat({ loan: l, viewer, act, go, today }: { loan: Loan; viewer: Viewer; act: Act; go: (tab: string) => void; today: Date }) {
   const side = viewerSide(viewer);
   const roles = CHAT_ROLES[side];
   const [role, setRole] = useState<ChatRole>(roles[0]);
@@ -33,7 +33,8 @@ export default function LoanChat({ loan: l, viewer, act, go }: { loan: Loan; vie
   const [draft, setDraft] = useState("");
   const thread = chatThread(l);
   const end = useRef<HTMLDivElement>(null);
-  const locked = closedOut(l);
+  const readOnly = chatClosedReason(l, today);          // closed-out loan past its 30 days
+  const openThrough = chatOpenThrough(l);                // closed-out loan still within them
   const postAs = roles.includes(role as never) ? role : roles[0];
 
   // Opening the chat marks everything in it as seen for this viewer, and keeps the newest message in view.
@@ -66,8 +67,11 @@ export default function LoanChat({ loan: l, viewer, act, go }: { loan: Loan; vie
         ))}
         <div ref={end} />
       </ol>
-      {locked ? (
-        <p className="muted chatclosed">This loan is {l.side!.type.toLowerCase()}, so the chat is read-only.</p>
+      {!readOnly && openThrough && (
+        <p className="muted chatclosed">This loan was {l.side!.type.toLowerCase()} on {fmt(toDate(l.side!.date))}. The chat stays open through {fmt(toDate(openThrough))}, then becomes read-only.</p>
+      )}
+      {readOnly ? (
+        <p className="muted chatclosed">{readOnly}</p>
       ) : (
         <form className="chatform" onSubmit={(e) => { e.preventDefault(); send(); }}>
           <div className="chatopts">

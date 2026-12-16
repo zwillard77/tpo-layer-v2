@@ -7,8 +7,12 @@
  * that condition (so they still show there) and appear in the chat tagged with the condition.
  * Chat is not a change to the loan file: it stays open during an underwriter lockout and needs no section hold.
  * Messages stay in TPO Layer for now (not copied to Encompass).
+ * Withdrawn, denied or cancelled loans: the chat stays open for 30 calendar days from the status date, then is
+ * read-only (Zach, 2026-12-16). Every other change on those loans stays refused.
  */
 import type { Loan, Message } from "../los/types";
+import { addDays, diff, fmt, toDate, ymd } from "./calendar";
+import { closedOut } from "./stages";
 
 export type ChatSide = "partner" | "lender";
 export const CHAT_ROLES = {
@@ -54,4 +58,19 @@ export function chatProblem(text: string): string | null {
   if (FULL_SSN.test(t.replace(/\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}/g, ""))) return "For security, don't put a full Social Security number in chat. Use the last 4 digits.";
   if (FULL_ACCOUNT.test(t)) return "For security, don't put a full account number in chat. Use the last 4 digits.";
   return null;
+}
+
+/* ---------- closed-out loans ---------- */
+export const CLOSED_CHAT_DAYS = 30;
+
+/** For a withdrawn, denied or cancelled loan: the last day ("YYYY-MM-DD") its chat stays open. Null for any other loan. */
+export function chatOpenThrough(l: Loan): string | null {
+  return closedOut(l) ? ymd(addDays(toDate(l.side!.date), CLOSED_CHAT_DAYS)) : null;
+}
+
+/** Why the chat of a closed-out loan is read-only on `today`, or null if it's still open (or the loan isn't closed out). */
+export function chatClosedReason(l: Loan, today: Date): string | null {
+  const through = chatOpenThrough(l);
+  if (!through || diff(today, toDate(through)) <= 0) return null;
+  return `This loan was ${l.side!.type.toLowerCase()} on ${fmt(toDate(l.side!.date))}. Its chat stayed open for ${CLOSED_CHAT_DAYS} days and is now read-only.`;
 }

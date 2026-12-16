@@ -7,7 +7,7 @@
  * runAction() does both. The LOS layer replays saved actions with apply() only, because a
  * check that passed when the action happened (e.g. "before the 4 PM cutoff") must not be re-judged later.
  */
-import { chatProblem, isChatRole, type ChatRole } from "./chat";
+import { chatClosedReason, chatProblem, isChatRole, type ChatRole } from "./chat";
 import type { AusEngine, CocReason, DocPackage, DocPackageKind, IncomeLoanType, IncomeRecord, Condition, CreditReport, DocFolder, Loan, LoanDoc, PriceAdj, PricingInputs, LoanFee } from "../los/types";
 import { productById } from "../pricing/products";
 import { eligibility } from "../pricing/engine";
@@ -103,7 +103,12 @@ export const lockExpired = (l: Loan, c: Ctx) => !!l.lock && !!l.lockExpires && d
 
 /** Returns null when the action is allowed, or the reason it isn't. */
 export function check(l: Loan, a: LoanAction, c: Ctx): string | null {
-  if (closedOut(l)) return `This loan is ${l.side!.type.toLowerCase()}. No changes can be made.`;
+  if (closedOut(l)) {
+    // Only the loan chat stays open on a withdrawn, denied or cancelled loan, for 30 days (lib/domain/chat.ts).
+    if (a.type !== "chat") return `This loan is ${l.side!.type.toLowerCase()}. No changes can be made.`;
+    const closedChat = chatClosedReason(l, c.now.day);
+    if (closedChat) return closedChat;
+  }
   switch (a.type) {
     case "setUrla": {
       const locked = urlaLockedReason(l); if (locked) return locked;

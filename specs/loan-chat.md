@@ -13,6 +13,7 @@ Partner side: broker, partner processor. Lender side: underwriter, account execu
 - One conversation: condition messages appear in the loan chat tagged with the condition, and still on the condition.
 - Underwriters, AEs, lender ops and the lock desk can all reply.
 - Messages stay in TPO Layer for now (not copied to Encompass's conversation log).
+- Withdrawn, denied or cancelled loans: chat open 30 days after the status, then read-only.
 
 ## Acceptance criteria
 AC1. A loan has a Chat tab showing every message oldest-first as chat bubbles: the viewer's side on the right, the other side on the left, each with name, role and time.
@@ -23,7 +24,7 @@ AC5. Empty messages, messages over 1,000 characters, and messages containing a f
 AC6. Unread count: messages from the other side that the viewer hasn't seen show as a count on the Chat tab and the pipeline row, and clear when the chat is opened.
 AC7. Posting works while an underwriter has the file locked in Encompass, and doesn't need or take a section hold (two people can chat at once).
 AC8. Every message is recorded in the audit log (who, what, when). Messages are not sent to Encompass.
-AC9. Closed-out loans (withdrawn, denied, cancelled) can be read but not posted to (same as every other change today).
+AC9. Withdrawn, denied or cancelled loans: the chat stays open for 30 calendar days from the status date (through day 30), then is read-only with an explanation. Every other change on those loans stays refused. (Zach, 2026-12-16)
 
 ## Tests that prove it
 | AC | Test | Kind |
@@ -47,4 +48,4 @@ Chat is part of the loan file's communication record (retention). No borrower-fa
 Email or text notifications of new messages; attachments in chat; @mentions; copying messages to Encompass's conversation log; read receipts per person (today "read" is per browser).
 
 ## Questions for Zach
-None blocking. Open for later: should closed-out loans allow chat (e.g. a broker asking why a loan was denied)?
+None blocking. (Answered: closed-out loans keep the chat open 30 days.) Still open: whether chat must also be copied to the Encompass loan file for record retention.

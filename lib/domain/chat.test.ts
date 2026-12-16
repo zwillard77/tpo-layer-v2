@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chatKey, chatProblem, chatThread, sideOf, unreadCount, CHAT_ROLES } from "./chat";
+import { chatKey, chatOpenThrough, chatProblem, chatThread, sideOf, unreadCount, CHAT_ROLES } from "./chat";
 import { runAction } from "./actions";
 import { toDate } from "./calendar";
 import type { Ctx } from "./pipeline";
@@ -69,9 +69,26 @@ describe("posting (AC2, AC4, AC5, AC9)", () => {
     }
     expect(chatProblem("Loan amount $356,000, call 312-555-0199, last 4 of the account 4417")).toBeNull();
   });
-  it("closed-out loans can't be posted to (AC9)", () => {
-    const closed = structuredClone(loans.find((l) => l.side && l.side.type !== "Notice of Incomplete")!);
-    expect(post(closed, BROKER, "Why was this denied?").ok).toBe(false);
+  describe("withdrawn, denied and cancelled loans: chat stays open 30 days from the status date (AC9, Zach 2026-12-16)", () => {
+    const closedOn = (type: "Withdrawn" | "Denied" | "Cancelled") => { const l = withConds(); l.side = { type, date: "2026-11-01", reason: "x" }; return l; };
+    const on = (day: string): Ctx => ({ ...ctx, now: { day: toDate(day), mins: 600 } });
+    const ask = (l: Loan, day: string) => runAction(l, { type: "chat", text: "Why was this denied?", who: { name: BROKER.name, role: "Broker" } }, on(day));
+    for (const type of ["Withdrawn", "Denied", "Cancelled"] as const) it(`${type}: open through day 30, read-only from day 31`, () => {
+      expect(ask(closedOn(type), "2026-11-01").ok).toBe(true);
+      expect(ask(closedOn(type), "2026-12-01").ok).toBe(true);          // day 30
+      const r = ask(closedOn(type), "2026-12-02");                         // day 31
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.error).toBe(`This loan was ${type.toLowerCase()} on Nov 1. Its chat stayed open for 30 days and is now read-only.`);
+    });
+    it("everything else on a closed-out loan stays locked, even within the 30 days", () => {
+      const l = closedOn("Denied"), c = l.conditions[0];
+      expect(runAction(l, { type: "message", condId: c.id, text: "hi" }, on("2026-11-05")).ok).toBe(false);
+      expect(runAction(l, { type: "uploadCondition", condId: c.id, fileName: "a.pdf" }, on("2026-11-05")).ok).toBe(false);
+    });
+    it("tells the screen until when the chat is open", () => {
+      expect(chatOpenThrough(closedOn("Denied"))).toBe("2026-12-01");
+      expect(chatOpenThrough(withConds())).toBeNull();
+    });
   });
 });
 

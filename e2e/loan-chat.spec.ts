@@ -66,3 +66,15 @@ test("broker asks, lender replies, both see it like a text conversation", async 
   await expect(thread.locator(".bubble.theirs").last()).toContainText("Your lock runs through the 28th");
   await expect(thread.locator(".bubble.theirs").last()).toContainText("Lock desk");
 });
+
+test("a denied loan's chat stays open for 30 days: the broker can ask why", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Search by borrower name").fill("Victor");
+  await page.getByRole("row", { name: /Victor Alvarez/ }).first().click();
+  const chat = page.getByRole("dialog");
+  await chat.getByRole("navigation", { name: "Loan sections" }).getByRole("button", { name: /^Chat/ }).click();
+  await expect(chat.getByText(/This loan was denied on .+\. The chat stays open through .+, then becomes read-only\./)).toBeVisible();
+  await chat.getByLabel("Message").fill("Can you share what DTI the program allows?");
+  await chat.getByRole("button", { name: "Send" }).click();
+  await expect(chat.locator(".bubble.mine").last()).toContainText("what DTI the program allows");
+});
