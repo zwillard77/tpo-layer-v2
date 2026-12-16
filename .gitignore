@@ -44,3 +44,4 @@ public/vendor/
 # test runs
 /test-results/
 /playwright-report/
+/preview/dist/

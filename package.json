@@ -15,7 +15,8 @@
     "sandbox:app": "node scripts/sandbox.mjs --app-only",
     "health": "node scripts/health.mjs",
     "rollback": "node scripts/rollback.mjs",
-    "staging": "node scripts/to-staging.mjs"
+    "staging": "node scripts/to-staging.mjs",
+    "preview:build": "vite build --config preview/vite.config.mts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",
