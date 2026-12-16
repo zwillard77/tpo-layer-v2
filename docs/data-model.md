@@ -63,6 +63,7 @@ The owner's value is kept and the conflict is logged. If the TPO layer wins, its
 | Loan status / milestone | Encompass | Lender workflow |
 | Condition submitted | TPO layer | Only the partner submits |
 | Condition under review / cleared / rejected | Encompass | Underwriter decision |
+| Loan chat messages | TPO layer | Posted in TPO Layer; each one copied (one way) to the loan's Encompass conversation log for the record |
 
 \* Encompass field IDs are UNVERIFIED until checked against ICE's documentation.
 
@@ -80,6 +81,8 @@ The owner's value is kept and the conflict is logged. If the TPO layer wins, its
 1. The sync engine reads Encompass's change feed (every minute, or on a webhook later).
 2. It merges each changed loan using the baseline, so it can tell a lender change from a broker change.
 3. A broker's upload that is waiting to be submitted is never wiped out by an Encompass update.
+
+**Loan chat:** every message is saved in TPO Layer and copied once to the loan's Encompass conversation log (where the API keeps it: UNVERIFIED). If the file is locked in Encompass, the copy waits and retries like any other change. Notes typed straight into Encompass's conversation log don't come back into the chat yet.
 
 **Conditions:** uploading isn't a submission, so uploads aren't sent to Encompass as submitted conditions. The condition goes to Encompass when the partner presses Submit.
 

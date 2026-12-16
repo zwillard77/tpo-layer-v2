@@ -14,6 +14,9 @@ import type { CondStatus, Urla } from "../types";
 import type { FileLock } from "../../domain/syncStatus";
 export type { FileLock };
 
+/** One entry in the loan's Encompass conversation log: a copy of a TPO Layer chat message. Where the API keeps it: UNVERIFIED. */
+export interface EncLogEntry { key: string; at: string; from: string; role: string; text: string; about?: string }
+
 /** A condition as Encompass holds it. */
 export interface EncCondition { id: string; status: CondStatus; docs: string[]; reason?: string }
 
@@ -24,6 +27,8 @@ export interface EncompassSnapshot {
   fields: Record<string, string>;  // Encompass field ID -> value
   urla: Urla;
   conditions: EncCondition[];
+  /** Copies of TPO Layer chat messages (Zach, 2026-12-16: chat is copied to the Encompass conversation log). */
+  conversationLog?: EncLogEntry[];
   /** The latest underwriting condition sheet (where Encompass keeps it: UNVERIFIED). A new id = a new sheet was issued. */
   conditionSheet?: { id: string; issuedAt: string; by?: string };
 }
@@ -32,7 +37,7 @@ export interface EncompassSnapshot {
 export interface EncompassChange { version: number; loanId: string; source: "Encompass user" | "TPO layer"; changed: string[]; by?: string /* Encompass user's name, when the API gives it */ }
 
 /** What the TPO layer sends to Encompass for one loan. Only what changed. */
-export interface EncompassUpdate { fields?: Record<string, string>; urla?: Urla; conditions?: EncCondition[] }
+export interface EncompassUpdate { fields?: Record<string, string>; urla?: Urla; conditions?: EncCondition[]; conversationLog?: EncLogEntry[] /* new entries to add */ }
 
 export interface EncompassConnector {
   readonly name: string;

@@ -16,6 +16,7 @@
 import type { CondStatus, Loan } from "./types";
 import { FIELD_MAP, fieldById } from "./encompassFields";
 import { setPath } from "../domain/urla";
+import { chatThread, toLogEntry } from "../domain/chat";
 import { EncompassFileLocked, EncompassUnavailable, type EncCondition, type EncompassChange, type EncompassSnapshot, type EncompassUpdate, type FileLock } from "./connector/types";
 
 export type EncRecord = EncompassSnapshot;
@@ -52,6 +53,7 @@ export function createMockEncompassService(seed: Loan[]): MockEncompassService {
     fields: Object.fromEntries(FIELD_MAP.map((f) => [f.id, f.read(l)])),
     urla: copy(l.urla),
     conditions: l.conditions.map((c) => ({ id: c.id, status: c.status, docs: [...c.docs], reason: c.reason })),
+    conversationLog: chatThread(l).map(toLogEntry), // messages already on the sample loans started out in Encompass
     version: 0,
   }]));
   const feed: ChangeEvent[] = [];
@@ -92,6 +94,9 @@ export function createMockEncompassService(seed: Loan[]): MockEncompassService {
         if (r.fields[id] !== val) { r.fields[id] = val; changed.push(id); }
       }
       if (u.urla) { r.urla = copy(u.urla); changed.push("URLA"); }
+      const have = new Set((r.conversationLog ??= []).map((e) => e.key));
+      const fresh = (u.conversationLog ?? []).filter((e) => !have.has(e.key));
+      if (fresh.length) { r.conversationLog.push(...copy(fresh)); changed.push("conversation log"); }
       for (const c of u.conditions ?? []) {
         const i = r.conditions.findIndex((x) => x.id === c.id);
         if (i < 0) throw new Error(`No condition ${c.id} on ${loanId}`);

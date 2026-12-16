@@ -13,6 +13,7 @@
  */
 import type { CondStatus, Loan, Urla } from "./types";
 import { FIELD_MAP } from "./encompassFields";
+import { chatThread } from "../domain/chat";
 import type { SectionClaim } from "../domain/sections";
 import type { FileLock, SyncState } from "../domain/syncStatus";
 import type { AuditEntry } from "./audit";
@@ -22,6 +23,7 @@ export interface Baseline {
   fields: Record<string, string>;                    // Encompass field ID -> value
   urla: Urla;
   conditions: Record<string, { status: CondStatus; reason?: string; docs: number }>;
+  chatSent: string[];                                // chat messages already copied to the Encompass conversation log
 }
 export interface LoanRecord {
   loan: Loan; baseline: Baseline; sync: SyncState;
@@ -61,6 +63,7 @@ export function baselineOf(l: Loan, version: number): Baseline {
     fields: Object.fromEntries(FIELD_MAP.map((f) => [f.id, f.read(l)])),
     urla: copy(l.urla),
     conditions: Object.fromEntries(l.conditions.map((c) => [c.id, { status: c.status, reason: c.reason, docs: c.docs.length }])),
+    chatSent: chatThread(l).map((m) => m.key),
   };
 }
 

@@ -18,6 +18,7 @@
  * comparing the store, the last agreed values (baseline) and Encompass. If the same field changed on both sides,
  * the field's owner wins (encompassFields.ts) and the conflict is logged for review.
  *
+ * Chat messages (condition messages included) are copied to the loan's Encompass conversation log, one way.
  * Every change, from either side, is written to the audit log (who, what, when, field by field).
  *
  * Condition rule: an upload is not a submission. A condition goes to Encompass only once the partner presses Submit,
@@ -33,6 +34,7 @@ import { claimSection, releaseSection, activeClaims, isConversation, sectionOfAc
 import { awaitingConditionSheetMessage, isUnderwriterLock, syncBadge, underwriterLockoutMessage, type FileLock, type SyncBadge, type SyncState } from "../domain/syncStatus";
 import { getPath, setPath } from "../domain/urla";
 import { auditId, describeAction, describeChanges } from "./audit";
+import { chatThread, toLogEntry } from "../domain/chat";
 
 export interface SyncSettings {
   retryMins: number[];    // wait before each retry; the last value repeats
@@ -81,7 +83,9 @@ export function pendingUpdate(loan: Loan, base: Baseline): EncompassUpdate | nul
   const conditions = loan.conditions
     .filter((c) => c.status === "Submitted" && (base.conditions[c.id]?.status !== "Submitted" || base.conditions[c.id]?.docs !== c.docs.length))
     .map(toEnc);
-  return Object.keys(fields).length || urla || conditions.length ? { fields, urla, conditions } : null;
+  const sent = new Set(base.chatSent ?? []);
+  const conversationLog = chatThread(loan).filter((m) => !sent.has(m.key)).map(toLogEntry); // chat → Encompass conversation log
+  return Object.keys(fields).length || urla || conditions.length || conversationLog.length ? { fields, urla, conditions, conversationLog } : null;
 }
 
 export function createSyncEngine(o: { store: TpoStore; connector: EncompassConnector; clock: SyncClock; settings?: Partial<SyncSettings> }): SyncEngine {
@@ -163,7 +167,8 @@ export function createSyncEngine(o: { store: TpoStore; connector: EncompassConne
     if (changed.length) loan = { ...loan, conditions, activity: [...loan.activity, { at: new Date(now).toISOString(), text: `Updated from Encompass: ${changed.join(", ")}` }] };
 
     const baseline: Baseline = { version: snap.version, fields: { ...snap.fields }, urla: copy(snap.urla),
-      conditions: Object.fromEntries(snap.conditions.map((c) => [c.id, { status: c.status, reason: c.reason, docs: c.docs.length }])) };
+      conditions: Object.fromEntries(snap.conditions.map((c) => [c.id, { status: c.status, reason: c.reason, docs: c.docs.length }])),
+      chatSent: (snap.conversationLog ?? []).map((e) => e.key) };
     const uwHold = rec.uwHold && !isUnderwriterLock(rec.encLock) && sheet !== rec.uwHold.sheetAtClaim ? undefined : rec.uwHold;
     let next: LoanRecord = { ...rec, loan, baseline, conditionSheetId: sheet, uwHold };
     if (pendingUpdate(loan, baseline)) next = markPending(next);  // TPO-owned winners and waiting changes go back out

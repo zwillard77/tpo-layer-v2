@@ -6,7 +6,7 @@
  * One conversation per loan: general messages live in loan.chat, and messages about a condition live on
  * that condition (so they still show there) and appear in the chat tagged with the condition.
  * Chat is not a change to the loan file: it stays open during an underwriter lockout and needs no section hold.
- * Messages stay in TPO Layer for now (not copied to Encompass).
+ * Every message is copied to the loan's Encompass conversation log through the normal sync (Zach, 2026-12-16).
  * Withdrawn, denied or cancelled loans: the chat stays open for 30 calendar days from the status date, then is
  * read-only (Zach, 2026-12-16). Every other change on those loans stays refused.
  */
@@ -74,3 +74,6 @@ export function chatClosedReason(l: Loan, today: Date): string | null {
   if (!through || diff(today, toDate(through)) <= 0) return null;
   return `This loan was ${l.side!.type.toLowerCase()} on ${fmt(toDate(l.side!.date))}. Its chat stayed open for ${CLOSED_CHAT_DAYS} days and is now read-only.`;
 }
+
+/** A chat message as it is copied to the Encompass conversation log. */
+export const toLogEntry = (m: ChatItem) => ({ key: m.key, at: m.at, from: m.from, role: m.role, text: m.text, ...(m.condText ? { about: `Condition: ${m.condText}` } : {}) });
