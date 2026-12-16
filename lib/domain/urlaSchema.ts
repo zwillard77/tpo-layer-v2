@@ -146,7 +146,7 @@ const S2: SectionDef = { id: "s2", label: "2. Assets and Liabilities", form: "Se
       { k: "owner", label: "Borrower", kind: "select", options: ownerOpts, req: true },
       { k: "type", label: "Account type", kind: "select", options: P.LIAB_TYPES, req: true },
       { k: "creditor", label: "Company name", kind: "text", req: true },
-      { k: "account", label: "Account (last 4)", kind: "last4", req: true },
+      { k: "account", label: "Account number (last 4)", kind: "last4", req: true },
       { k: "balance", label: "Unpaid balance", kind: "money", req: true },
       { k: "payoff", label: "Paid off at or before closing", kind: "check" },
       { k: "payment", label: "Monthly payment", kind: "money", req: true },
@@ -174,7 +174,7 @@ const S3: SectionDef = { id: "s3", label: "3. Real Estate", form: "Sections 3aâ€
       { k: "net", label: "Net monthly rental income (lender calculates)", kind: "calc", calc: (c) => usd(P.reoNet(c.row as never, c.l.purpose === "Refinance" && c.ri === 0)) },
     ], sub: { title: "Mortgage loans on this property", list: { k: "mortgages", noun: "mortgage", layout: "table", cols: [
       { k: "creditor", label: "Creditor name", kind: "text", req: true },
-      { k: "account", label: "Account (last 4)", kind: "last4", req: true },
+      { k: "account", label: "Account number (last 4)", kind: "last4", req: true },
       { k: "payment", label: "Monthly mortgage payment", kind: "money", req: true },
       { k: "balance", label: "Unpaid balance", kind: "money", req: true },
       { k: "payoff", label: "Paid off at or before closing", kind: "check" },

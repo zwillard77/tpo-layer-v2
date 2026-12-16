@@ -32,12 +32,31 @@ Every field on the current Fannie Mae Form 1003 / Freddie Mac Form 65 (Effective
 - `/pricing`: Quick Pricer for a scenario with no loan. `/admin/pricing`: lender pricing settings.
 - Credit score is a sample value per loan until the Credit slice is built.
 
-## Run it
-    npm install
-    npm test        # rule tests
-    npm run dev     # http://localhost:3000
+## Run it locally (one command)
 
-On Vercel: import the repo; no environment variables are needed yet (`LOS_PROVIDER` defaults to `mock`).
+    npm run sandbox
+
+That installs packages if needed, runs every test and product-rule check, and starts the app at http://localhost:3000. Everything runs against the mocks: synthetic SBX- loans and a pretend Encompass. Nothing reaches a real Encompass or DocMagic. It needs Node.js 20 or newer.
+
+Other commands:
+
+| Command | What it does |
+|---|---|
+| `npm run sandbox:app` | Start the app on the mocks without running the checks first |
+| `npm test` | Unit tests plus the product-rule checks in `checks/` |
+| `npm run test:e2e` | Browser walk-throughs in `e2e/` (first time: `npx playwright install chromium`, or use your Chrome with `E2E_CHANNEL=chrome npm run test:e2e`) |
+| `npm run build` | Production build check |
+| `npm run health -- production` | Is the site healthy? Plain-English report (also `staging`, `local`) |
+| `npm run staging -- <branch>` | Send a finished, checked branch to the staging site |
+| `npm run rollback` | Put the previous production version back live (RUNBOOK.md → "Roll back") |
+
+On Vercel: import the repo; no environment variables are needed yet (`LOS_PROVIDER` and `ENCOMPASS_CONNECTOR` default to `mock`).
+
+## Running it for real: environments, releases, alerts
+Staging and production, approval-only releases, one-step rollback, error tracking, uptime and business alerts are all set up in code. Accounts still need creating; see **RUNBOOK.md** (written for a non-programmer). For a hired developer: **docs/developer-handoff.md**.
+
+## How work gets built: the agent loop
+In Claude Code, run `/build-feature <what you want>`. Five agents (`.claude/agents/`) take it through **planner → builder → tester → compliance-reviewer → lessons-keeper**, with up to 5 fix rounds, then give you a plain-English summary. Bugs go through `/fix-bug <what happened>`, which ends with you approving the fix on staging. Nothing reaches production without your approval. The rules every agent follows are in `CLAUDE.md`. The data model (TPO layer as system of record, one Encompass connector) is in `docs/data-model.md`.
 
 ## Not built yet
 Pricing engine, URLA/1003 sections, fees, lender admin, sign-in, shared saved data (Supabase), lender-side responses (underwriter clearing/rejecting, lock desk approving), the real Encompass adapter.

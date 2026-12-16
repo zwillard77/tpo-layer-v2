@@ -1,0 +1,51 @@
+# ROLL BACK PRODUCTION — put the previous working version back live, in seconds, without rebuilding.
+#
+# How: GitHub → Actions → "Roll back production" → Run workflow → type ROLLBACK → Run.
+# Same thing from a computer: npm run rollback
+# Afterwards production stays on the older version until the next "Release to production".
+name: Roll back production
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type ROLLBACK to put the previous version back live"
+        required: true
+      reason:
+        description: "Why (plain English, for the record)"
+        required: false
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.actor == vars.RELEASE_APPROVER && inputs.confirm == 'ROLLBACK'
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Roll back to the previous production version
+        run: npx --yes vercel@69 rollback --yes --token "$VERCEL_TOKEN"
+      - name: Health check on the live site
+        run: node scripts/health.mjs "${{ vars.PRODUCTION_URL }}" --wait
+      - name: Summary
+        run: |
+          {
+            echo "## Production rolled back"
+            echo "- By: ${{ github.actor }}"
+            echo "- Reason: ${{ inputs.reason }}"
+            echo "- Next: fix the problem with /fix-bug, check it on staging, then Release to production."
+          } >> "$GITHUB_STEP_SUMMARY"

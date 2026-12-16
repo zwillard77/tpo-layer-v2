@@ -1,0 +1,41 @@
+# Runs every check on every proposed change and on the staging branch.
+# A change can't go to staging or production unless this is green.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [staging, "feature/**", "fix/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LOS_PROVIDER: mock
+      ENCOMPASS_CONNECTOR: mock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Unit tests and product-rule checks
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Broker walk-through in a browser
+        run: npm run test:e2e
+      - name: Keep the walk-through screenshots if something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walk-through-results
+          path: test-results/
+          retention-days: 14

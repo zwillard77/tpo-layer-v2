@@ -5,6 +5,7 @@ import "@fontsource/public-sans/600.css";
 import "@fontsource/public-sans/700.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
+import { WebVitals } from "./WebVitals";
 
 export const metadata: Metadata = {
   title: "TPO Layer · Pipeline",
@@ -14,7 +15,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <WebVitals />
+        {children}
+      </body>
     </html>
   );
 }

@@ -1,0 +1,236 @@
+form_section,form_item,screen_section,screen_label,field_key
+1a. Personal Information,First name,1a. Personal Information,First name,borrowers.n.first
+1a. Personal Information,Middle,1a. Personal Information,Middle,borrowers.n.middle
+1a. Personal Information,Last name,1a. Personal Information,Last name,borrowers.n.last
+1a. Personal Information,Suffix,1a. Personal Information,Suffix,borrowers.n.suffix
+1a. Personal Information,Social Security Number or ITIN,1a. Personal Information,Social Security Number or ITIN,borrowers.n.ssnLast4
+1a. Personal Information,Alternate names,1a. Personal Information,Alternate names (names used for prior credit),borrowers.n.alternateNames
+1a. Personal Information,Date of birth,1a. Personal Information,Date of birth,borrowers.n.dob
+1a. Personal Information,Citizenship,1a. Personal Information,Citizenship,borrowers.n.citizenship
+1a. Personal Information,Type of credit,1a. Personal Information,Type of credit,borrowers.n.creditType
+1a. Personal Information,Total number of borrowers,1a. Personal Information,Total number of borrowers,borrowers.n.totalBorrowers
+1a. Personal Information,your initials,1a. Personal Information,Joint credit: your initials,borrowers.n.jointInitials
+1a. Personal Information,Other borrower(s),1a. Personal Information,Other borrower(s) applying for this loan,borrowers.n.otherBorrowers
+1a. Personal Information,Marital status,1a. Personal Information,Marital status,borrowers.n.marital
+1a. Personal Information,Dependents,1a. Personal Information,Dependents (not listed by another borrower): number,borrowers.n.dependentsCount
+1a. Personal Information,Ages,1a. Personal Information,Ages,borrowers.n.dependentsAges
+1a. Personal Information,Home phone,1a. Personal Information,Home phone,borrowers.n.homePhone
+1a. Personal Information,Cell phone,1a. Personal Information,Cell phone,borrowers.n.cellPhone
+1a. Personal Information,Work phone,1a. Personal Information,Work phone,borrowers.n.workPhone
+1a. Personal Information,Ext.,1a. Personal Information,Ext.,borrowers.n.workExt
+1a. Personal Information,Email,1a. Personal Information,Email,borrowers.n.email
+1a. Personal Information,Street,1a. Personal Information,Street,borrowers.n.current.street
+1a. Personal Information,Unit #,1a. Personal Information,Unit #,borrowers.n.current.unit
+1a. Personal Information,City,1a. Personal Information,City,borrowers.n.current.city
+1a. Personal Information,State,1a. Personal Information,State,borrowers.n.current.state
+1a. Personal Information,ZIP,1a. Personal Information,ZIP,borrowers.n.current.zip
+1a. Personal Information,Country,1a. Personal Information,Country,borrowers.n.current.country
+1a. Personal Information,How long at address: years,1a. Personal Information,How long at address: years,borrowers.n.current.years
+1a. Personal Information,Months,1a. Personal Information,Months,borrowers.n.current.months
+1a. Personal Information,Housing,1a. Personal Information,Housing,borrowers.n.current.housing
+1a. Personal Information,Rent ($/month),1a. Personal Information,Rent ($/month),borrowers.n.current.rent
+1a. Personal Information,Former address,1a. Personal Information,Former address,borrowers.n
+1a. Personal Information,Mailing address,1a. Personal Information,"Mailing address, if different from current address",borrowers.n
+Unmarried Addendum,real property rights similar to those of a legal spouse,1a. Personal Information,Are you in a relationship with an individual where you have real property rights similar to those of a legal spouse?,borrowers.n.unmarried.relationship
+Unmarried Addendum,Type of relationship,1a. Personal Information,Type of relationship,borrowers.n.unmarried.type
+Unmarried Addendum,State in which the relationship was formed,1a. Personal Information,State in which the relationship was formed,borrowers.n.unmarried.state
+1b-1c. Current and Additional Employment,Employer or business name,1b–1e. Employment and Income,Employer or business name,borrowers.n.jobs[n].employer
+1b-1c. Current and Additional Employment,Phone,1b–1e. Employment and Income,Phone,borrowers.n.jobs[n].phone
+1b-1c. Current and Additional Employment,Position or title,1b–1e. Employment and Income,Position or title,borrowers.n.jobs[n].position
+1b-1c. Current and Additional Employment,Start date,1b–1e. Employment and Income,Start date,borrowers.n.jobs[n].startDate
+1b-1c. Current and Additional Employment,In this line of work: years,1b–1e. Employment and Income,In this line of work: years,borrowers.n.jobs[n].lineYears
+1b-1c. Current and Additional Employment,"family member, property seller, real estate agent",1b–1e. Employment and Income,"I am employed by a family member, property seller, real estate agent, or other party to the transaction.",borrowers.n.jobs[n].partyToTransaction
+1b-1c. Current and Additional Employment,business owner or self-employed,1b–1e. Employment and Income,I am the business owner or self-employed.,borrowers.n.jobs[n].selfEmployed
+1b-1c. Current and Additional Employment,Ownership share,1b–1e. Employment and Income,Ownership share,borrowers.n.jobs[n].ownership
+1b-1c. Current and Additional Employment,Monthly income (or loss),1b–1e. Employment and Income,Monthly income (or loss),borrowers.n.jobs[n].incomeLoss
+1b-1c. Current and Additional Employment,Base,1b–1e. Employment and Income,Base,borrowers.n.jobs[n].base
+1b-1c. Current and Additional Employment,Overtime,1b–1e. Employment and Income,Overtime,borrowers.n.jobs[n].overtime
+1b-1c. Current and Additional Employment,Bonus,1b–1e. Employment and Income,Bonus,borrowers.n.jobs[n].bonus
+1b-1c. Current and Additional Employment,Commission,1b–1e. Employment and Income,Commission,borrowers.n.jobs[n].commission
+1b-1c. Current and Additional Employment,Military entitlements,1b–1e. Employment and Income,Military entitlements,borrowers.n.jobs[n].military
+1b-1c. Current and Additional Employment,Other,1b–1e. Employment and Income,Other,borrowers.n.jobs[n].other
+1b-1c. Current and Additional Employment,Gross monthly income: total,1b–1e. Employment and Income,Gross monthly income: total,borrowers.n.jobs[n].total
+1d. Previous Employment,Previous employment,1b–1e. Employment and Income,Previous employment / self-employment and income (1d),borrowers.n
+1d. Previous Employment,End date,1b–1e. Employment and Income,End date,borrowers.n.prevJobs[n].endDate
+1d. Previous Employment,Previous gross monthly income,1b–1e. Employment and Income,Previous gross monthly income,borrowers.n.prevJobs[n].income
+1d. Previous Employment,I was the business owner or self-employed,1b–1e. Employment and Income,I was the business owner or self-employed.,borrowers.n.prevJobs[n].selfEmployed
+1e. Income from Other Sources,Income source,1b–1e. Employment and Income,Income source,borrowers.n.otherIncome[n].source
+1e. Income from Other Sources,Monthly income,1b–1e. Employment and Income,Monthly income,borrowers.n.otherIncome[n].amount
+2. Assets and Liabilities,Account type,2. Assets and Liabilities,Account type,assets[n].type
+2. Assets and Liabilities,Financial institution,2. Assets and Liabilities,Financial institution,assets[n].institution
+2. Assets and Liabilities,Account number,2. Assets and Liabilities,Account number (last 4),assets[n].account
+2. Assets and Liabilities,Cash or market value,2. Assets and Liabilities,Cash or market value,assets[n].value
+2. Assets and Liabilities,Asset or credit type,2. Assets and Liabilities,Asset or credit type,otherAssets[n].type
+2. Assets and Liabilities,Company name,2. Assets and Liabilities,Company name,liabilities[n].creditor
+2. Assets and Liabilities,Unpaid balance,2. Assets and Liabilities,Unpaid balance,liabilities[n].balance
+2. Assets and Liabilities,Paid off at or before closing,2. Assets and Liabilities,Paid off at or before closing,liabilities[n].payoff
+2. Assets and Liabilities,Monthly payment,2. Assets and Liabilities,Monthly payment,liabilities[n].payment
+2. Assets and Liabilities,Other liabilities and expenses,2. Assets and Liabilities,Other liabilities and expenses (2d),(section heading)
+2. Assets and Liabilities,Account number,2. Assets and Liabilities,Account number (last 4),liabilities[n].account
+3. Real Estate,I do not own any real estate,3. Real Estate,I do not own any real estate,reoDna
+3. Real Estate,Property value,3. Real Estate,Property value,reo[n].value
+3. Real Estate,Status,3. Real Estate,Status,reo[n].status
+3. Real Estate,Intended occupancy,3. Real Estate,Intended occupancy,reo[n].occupancy
+3. Real Estate,"Monthly insurance, taxes, association dues",3. Real Estate,"Monthly insurance, taxes, association dues, etc. if not in the mortgage payment",reo[n].expenses
+3. Real Estate,Monthly rental income,3. Real Estate,Monthly rental income (2-4 unit primary or investment),reo[n].rent
+3. Real Estate,Net monthly rental income,3. Real Estate,Net monthly rental income (lender calculates),reo[n].net
+3. Real Estate,Creditor name,3. Real Estate,Creditor name,reo[n].mortgages[n].creditor
+3. Real Estate,Account number,3. Real Estate,Account number (last 4),reo[n].mortgages[n].account
+3. Real Estate,Monthly mortgage payment,3. Real Estate,Monthly mortgage payment,reo[n].mortgages[n].payment
+3. Real Estate,Type,3. Real Estate,Type,reo[n].mortgages[n].type
+3. Real Estate,Credit limit,3. Real Estate,Credit limit (if applicable),reo[n].mortgages[n].creditLimit
+4. Loan and Property Information,Loan amount,4. Loan and Property,Loan amount,property.amount
+4. Loan and Property Information,Loan purpose,4. Loan and Property,Loan purpose,property.purpose
+4. Loan and Property Information,County,4. Loan and Property,County,property.county
+4. Loan and Property Information,Number of units,4. Loan and Property,Number of units,property.units
+4. Loan and Property Information,Occupancy,4. Loan and Property,Occupancy,property.occupancy
+4. Loan and Property Information,Mixed-use property,4. Loan and Property,"Mixed-use property: Will you set aside space within this property to operate your own business (e.g., daycare facility, medical office, beauty/barber shop)?",property.mixedUse
+4. Loan and Property Information,Manufactured home,4. Loan and Property,"Manufactured home: Is the property a manufactured home (e.g., a factory-built dwelling built on a permanent chassis)?",property.manufactured
+4. Loan and Property Information,Lien type,4. Loan and Property,Lien type,newMortgages[n].lien
+4. Loan and Property Information,Loan amount / amount to be drawn,4. Loan and Property,Loan amount / amount to be drawn,newMortgages[n].amount
+4. Loan and Property Information,Expected monthly rental income,4. Loan and Property,Expected monthly rental income,expectedRent
+4. Loan and Property Information,Expected net monthly rental income,4. Loan and Property,Expected net monthly rental income (lender calculates),expectedNet
+4. Loan and Property Information,Asset type,4. Loan and Property,Asset type,gifts[n].type
+4. Loan and Property Information,Deposited / not deposited,4. Loan and Property,Deposited / not deposited,gifts[n].deposited
+4. Loan and Property Information,Source,4. Loan and Property,Source,gifts[n].source
+4. Loan and Property Information,Street,4. Loan and Property,Street,property.street
+4. Loan and Property Information,Unit #,4. Loan and Property,Unit #,property.unit
+4. Loan and Property Information,City,4. Loan and Property,City,property.city
+4. Loan and Property Information,State,4. Loan and Property,State,property.state
+4. Loan and Property Information,ZIP,4. Loan and Property,ZIP,property.zip
+4. Loan and Property Information,Property value,4. Loan and Property,Property value,property.value
+5. Declarations,Will you occupy the property,5. Declarations,A. Will you occupy the property as your primary residence?,borrowers.n.decl.A
+5. Declarations,ownership interest in another property,5. Declarations,"If YES, have you had an ownership interest in another property in the last three years?",borrowers.n.decl.A1
+5. Declarations,What type of property,5. Declarations,(1) What type of property did you own?,borrowers.n.decl.A1type
+5. Declarations,How did you hold title,5. Declarations,(2) How did you hold title to the property?,borrowers.n.decl.A1title
+5. Declarations,family relationship or business affiliation,5. Declarations,B. If this is a Purchase Transaction: Do you have a family relationship or business affiliation with the seller of the property?,borrowers.n.decl.B
+5. Declarations,borrowing any money,5. Declarations,"C. Are you borrowing any money for this real estate transaction (e.g., money for your closing costs or down payment) or obtaining any money from another party, such as the seller or realtor, that you have not disclosed on this loan application?",borrowers.n.decl.C
+5. Declarations,what is the amount,5. Declarations,"If YES, what is the amount of this money?",borrowers.n.decl.Camount
+5. Declarations,mortgage loan on another property,5. Declarations,D1. Have you or will you be applying for a mortgage loan on another property (not the property securing this loan) on or before closing this transaction that is not disclosed on this loan application?,borrowers.n.decl.D1
+5. Declarations,any new credit,5. Declarations,"D2. Have you or will you be applying for any new credit (e.g., installment loan, credit card, etc.) on or before closing this loan that is not disclosed on this application?",borrowers.n.decl.D2
+5. Declarations,lien that could take priority,5. Declarations,"E. Will this property be subject to a lien that could take priority over the first mortgage lien, such as a clean energy lien paid through your property taxes (e.g., the Property Assessed Clean Energy Program)?",borrowers.n.decl.E
+5. Declarations,co-signer or guarantor,5. Declarations,F. Are you a co-signer or guarantor on any debt or loan that is not disclosed on this application?,borrowers.n.decl.F
+5. Declarations,outstanding judgments,5. Declarations,G. Are there any outstanding judgments against you?,borrowers.n.decl.G
+5. Declarations,delinquent or in default on a Federal debt,5. Declarations,H. Are you currently delinquent or in default on a Federal debt?,borrowers.n.decl.H
+5. Declarations,party to a lawsuit,5. Declarations,I. Are you a party to a lawsuit in which you potentially have any personal financial liability?,borrowers.n.decl.I
+5. Declarations,conveyed title,5. Declarations,J. Have you conveyed title to any property in lieu of foreclosure in the past 7 years?,borrowers.n.decl.J
+5. Declarations,pre-foreclosure sale or short sale,5. Declarations,"K. Within the past 7 years, have you completed a pre-foreclosure sale or short sale, whereby the property was sold to a third party and the Lender agreed to accept less than the outstanding mortgage balance due?",borrowers.n.decl.K
+5. Declarations,foreclosed upon,5. Declarations,L. Have you had property foreclosed upon in the last 7 years?,borrowers.n.decl.L
+5. Declarations,declared bankruptcy,5. Declarations,M. Have you declared bankruptcy within the past 7 years?,borrowers.n.decl.M
+5. Declarations,Chapter 7,5. Declarations,Chapter 7,borrowers.n.bankruptcy.ch7
+5. Declarations,Chapter 11,5. Declarations,Chapter 11,borrowers.n.bankruptcy.ch11
+5. Declarations,Chapter 12,5. Declarations,Chapter 12,borrowers.n.bankruptcy.ch12
+5. Declarations,Chapter 13,5. Declarations,Chapter 13,borrowers.n.bankruptcy.ch13
+6. Acknowledgments and Agreements,Borrower has signed Section 6,6. Acknowledgments,Borrower has signed Section 6,borrowers.n.ack.signed
+6. Acknowledgments and Agreements,Date signed,6. Acknowledgments,Date signed,borrowers.n.ack.date
+7. Military Service,ever serve,7. Military Service,"Did you (or your deceased spouse) ever serve, or are you currently serving, in the United States Armed Forces?",borrowers.n.military.served
+7. Military Service,Currently serving on active duty,7. Military Service,Currently serving on active duty,borrowers.n.military.active
+7. Military Service,Projected expiration date,7. Military Service,Projected expiration date of service/tour,borrowers.n.military.activeExpires
+7. Military Service,"retired, discharged, or separated",7. Military Service,"Currently retired, discharged, or separated from service",borrowers.n.military.retired
+7. Military Service,non-activated member of the Reserve,7. Military Service,Only period of service was as a non-activated member of the Reserve or National Guard,borrowers.n.military.reserve
+7. Military Service,Surviving spouse,7. Military Service,Surviving spouse,borrowers.n.military.survivingSpouse
+8. Demographic Information,Hispanic or Latino,8. Demographic Information,Hispanic or Latino,borrowers.n.demo.hispanic
+8. Demographic Information,Mexican,8. Demographic Information,Mexican,borrowers.n.demo.mexican
+8. Demographic Information,Puerto Rican,8. Demographic Information,Puerto Rican,borrowers.n.demo.puertoRican
+8. Demographic Information,Cuban,8. Demographic Information,Cuban,borrowers.n.demo.cuban
+8. Demographic Information,Other Hispanic or Latino,8. Demographic Information,Other Hispanic or Latino,borrowers.n.demo.otherHispanic
+8. Demographic Information,Print origin,8. Demographic Information,Print origin,borrowers.n.demo.otherHispanicText
+8. Demographic Information,Not Hispanic or Latino,8. Demographic Information,Not Hispanic or Latino,borrowers.n.demo.notHispanic
+8. Demographic Information,I do not wish to provide,8. Demographic Information,I do not wish to provide this information,borrowers.n.demo.ethnicityDecline
+8. Demographic Information,American Indian or Alaska Native,8. Demographic Information,American Indian or Alaska Native,borrowers.n.demo.amIndian
+8. Demographic Information,tribe,8. Demographic Information,Print name of enrolled or principal tribe,borrowers.n.demo.amIndianTribe
+8. Demographic Information,Asian,8. Demographic Information,Asian,borrowers.n.demo.asian
+8. Demographic Information,Asian Indian,8. Demographic Information,Asian Indian,borrowers.n.demo.asianIndian
+8. Demographic Information,Chinese,8. Demographic Information,Chinese,borrowers.n.demo.chinese
+8. Demographic Information,Filipino,8. Demographic Information,Filipino,borrowers.n.demo.filipino
+8. Demographic Information,Japanese,8. Demographic Information,Japanese,borrowers.n.demo.japanese
+8. Demographic Information,Korean,8. Demographic Information,Korean,borrowers.n.demo.korean
+8. Demographic Information,Vietnamese,8. Demographic Information,Vietnamese,borrowers.n.demo.vietnamese
+8. Demographic Information,Other Asian,8. Demographic Information,Other Asian,borrowers.n.demo.otherAsian
+8. Demographic Information,Print race,8. Demographic Information,Print race,borrowers.n.demo.otherAsianText
+8. Demographic Information,Black or African American,8. Demographic Information,Black or African American,borrowers.n.demo.black
+8. Demographic Information,Native Hawaiian or Other Pacific Islander,8. Demographic Information,Native Hawaiian or Other Pacific Islander,borrowers.n.demo.pacific
+8. Demographic Information,Native Hawaiian,8. Demographic Information,Native Hawaiian,borrowers.n.demo.nativeHawaiian
+8. Demographic Information,Guamanian or Chamorro,8. Demographic Information,Guamanian or Chamorro,borrowers.n.demo.guamanian
+8. Demographic Information,Samoan,8. Demographic Information,Samoan,borrowers.n.demo.samoan
+8. Demographic Information,Other Pacific Islander,8. Demographic Information,Other Pacific Islander,borrowers.n.demo.otherPacific
+8. Demographic Information,White,8. Demographic Information,White,borrowers.n.demo.white
+8. Demographic Information,Sex,8. Demographic Information,Sex,borrowers.n.demo.sex
+8. Demographic Information,provided through,8. Demographic Information,The demographic information was provided through,borrowers.n.demo.method
+8. Demographic Information,ethnicity of the borrower collected on the basis of visual observation,8. Demographic Information,Was the ethnicity of the borrower collected on the basis of visual observation or surname?,borrowers.n.demo.visualEthnicity
+8. Demographic Information,sex of the borrower collected,8. Demographic Information,Was the sex of the borrower collected on the basis of visual observation or surname?,borrowers.n.demo.visualSex
+8. Demographic Information,race of the borrower collected,8. Demographic Information,Was the race of the borrower collected on the basis of visual observation or surname?,borrowers.n.demo.visualRace
+9. Loan Originator Information,Loan originator organization name,9. Loan Originator,Loan originator organization name,originator.orgName
+9. Loan Originator Information,Address,9. Loan Originator,Address,originator.orgAddress
+9. Loan Originator Information,Organization NMLSR ID#,9. Loan Originator,Organization NMLSR ID#,originator.orgNmls
+9. Loan Originator Information,State license ID#,9. Loan Originator,State license ID#,originator.orgLicense
+9. Loan Originator Information,Loan originator name,9. Loan Originator,Loan originator name,originator.name
+9. Loan Originator Information,Loan originator NMLSR ID#,9. Loan Originator,Loan originator NMLSR ID#,originator.nmls
+9. Loan Originator Information,Loan originator has signed,9. Loan Originator,Loan originator has signed,originator.signed
+9. Loan Originator Information,State license ID#,9. Loan Originator,State license ID#,originator.license
+9. Loan Originator Information,Email,9. Loan Originator,Email,originator.email
+9. Loan Originator Information,Phone,9. Loan Originator,Phone,originator.phone
+9. Loan Originator Information,Date signed,9. Loan Originator,Date signed,originator.date
+L1. Property and Loan Information,lives in a community property state,L1. Property and Loan Info,Community property state: at least one borrower lives in a community property state,l1.communityBorrower
+L1. Property and Loan Information,property is in a community property state,L1. Property and Loan Info,Community property state: the property is in a community property state,l1.communityProperty
+L1. Property and Loan Information,contract for deed,L1. Property and Loan Info,Transaction detail: conversion of contract for deed or land contract,l1.contractForDeed
+L1. Property and Loan Information,renovation,L1. Property and Loan Info,Transaction detail: renovation,l1.renovation
+L1. Property and Loan Information,construction-conversion,L1. Property and Loan Info,Transaction detail: construction-conversion / construction-to-permanent,l1.construction
+L1. Property and Loan Information,Construction closing,L1. Property and Loan Info,Construction closing,l1.constructionClosing
+L1. Property and Loan Information,Construction / improvement costs,L1. Property and Loan Info,Construction / improvement costs,l1.constructionCosts
+L1. Property and Loan Information,Lot acquired date,L1. Property and Loan Info,Lot acquired date,l1.lotAcquired
+L1. Property and Loan Information,Original cost of lot,L1. Property and Loan Info,Original cost of lot,l1.lotCost
+L1. Property and Loan Information,Refinance type,L1. Property and Loan Info,Refinance type,l1.refiType
+L1. Property and Loan Information,Refinance program,L1. Property and Loan Info,Refinance program,l1.refiProgram
+L1. Property and Loan Information,energy-related improvements,L1. Property and Loan Info,Energy improvement: mortgage loan will finance energy-related improvements,l1.energyImprovement
+L1. Property and Loan Information,clean energy lien,L1. Property and Loan Info,"Energy improvement: property is currently subject to a lien that could take priority over the first mortgage lien, such as a clean energy lien paid through property taxes (e.g., PACE)",l1.energyLien
+L1. Property and Loan Information,Project type,L1. Property and Loan Info,Project type,l1.projectType
+L2. Title Information,Title to the property will be held in what name,L2. Title Information,Title to the property will be held in what name(s),l2.titleNames
+L2. Title Information,currently held in what name,L2. Title Information,For refinance: title to the property is currently held in what name(s),l2.titleCurrentNames
+L2. Title Information,Estate will be held in,L2. Title Information,Estate will be held in,l2.estate
+L2. Title Information,Leasehold expiration date,L2. Title Information,Leasehold expiration date,l2.leaseholdExpires
+L2. Title Information,Manner in which title will be held,L2. Title Information,Manner in which title will be held,l2.manner
+L2. Title Information,inter vivos (living) trust,L2. Title Information,Trust: title will be held by an inter vivos (living) trust,l2.trustInterVivos
+L2. Title Information,land trust,L2. Title Information,Trust: title will be held by a land trust,l2.trustLand
+L2. Title Information,Indian Country land tenure,L2. Title Information,Indian Country land tenure,l2.indianLand
+L3. Mortgage Loan Information,Mortgage type applied for,L3. Mortgage Loan Info,Mortgage type applied for,l3.mortgageType
+L3. Mortgage Loan Information,Note rate,L3. Mortgage Loan Info,Note rate,l3.noteRate
+L3. Mortgage Loan Information,Loan term (months),L3. Mortgage Loan Info,Loan term (months),l3.termMonths
+L3. Mortgage Loan Information,Mortgage lien type,L3. Mortgage Loan Info,Mortgage lien type,l3.lien
+L3. Mortgage Loan Information,Amortization type,L3. Mortgage Loan Info,Amortization type,l3.amortization
+L3. Mortgage Loan Information,initial period prior to first adjustment,L3. Mortgage Loan Info,ARM: initial period prior to first adjustment (months),l3.armInitial
+L3. Mortgage Loan Information,subsequent adjustment period,L3. Mortgage Loan Info,ARM: subsequent adjustment period (months),l3.armSubsequent
+L3. Mortgage Loan Information,Balloon,L3. Mortgage Loan Info,Balloon,l3.balloon
+L3. Mortgage Loan Information,Balloon term,L3. Mortgage Loan Info,Balloon term (months),l3.balloonTerm
+L3. Mortgage Loan Information,Interest only,L3. Mortgage Loan Info,Interest only,l3.interestOnly
+L3. Mortgage Loan Information,Interest only term,L3. Mortgage Loan Info,Interest only term (months),l3.ioTerm
+L3. Mortgage Loan Information,Negative amortization,L3. Mortgage Loan Info,Negative amortization,l3.negAm
+L3. Mortgage Loan Information,Prepayment penalty,L3. Mortgage Loan Info,Prepayment penalty,l3.prepay
+L3. Mortgage Loan Information,Prepayment penalty term,L3. Mortgage Loan Info,Prepayment penalty term (months),l3.prepayTerm
+L3. Mortgage Loan Information,Temporary interest rate buydown,L3. Mortgage Loan Info,Temporary interest rate buydown,l3.buydown
+L3. Mortgage Loan Information,Initial buydown rate,L3. Mortgage Loan Info,Initial buydown rate (%),l3.buydownRate
+L3. Mortgage Loan Information,First mortgage (P&I),L3. Mortgage Loan Info,First mortgage (P&I),l3.firstPI
+L3. Mortgage Loan Information,Subordinate lien(s) (P&I),L3. Mortgage Loan Info,Subordinate lien(s) (P&I),l3.subPI
+L3. Mortgage Loan Information,Homeowner's insurance,L3. Mortgage Loan Info,Homeowner's insurance,l3.hoi
+L3. Mortgage Loan Information,Supplemental property insurance,L3. Mortgage Loan Info,Supplemental property insurance,l3.supplementalIns
+L3. Mortgage Loan Information,Property taxes,L3. Mortgage Loan Info,Property taxes,l3.taxes
+L3. Mortgage Loan Information,Mortgage insurance,L3. Mortgage Loan Info,Mortgage insurance,l3.mi
+L3. Mortgage Loan Information,Association / project dues,L3. Mortgage Loan Info,"Association / project dues (condo, co-op, PUD)",l3.dues
+L3. Mortgage Loan Information,Total,L3. Mortgage Loan Info,Total,l3.total
+L4. Qualifying the Borrower,A. Sales contract price,L4. Qualifying the Borrower,A. Sales contract price,l4.A
+L4. Qualifying the Borrower,B. Improvements,L4. Qualifying the Borrower,"B. Improvements, renovations, and repairs",l4.improvements
+L4. Qualifying the Borrower,C. Land,L4. Qualifying the Borrower,C. Land (if acquired separately),l4.land
+L4. Qualifying the Borrower,D. For refinance,L4. Qualifying the Borrower,D. For refinance: balance of mortgage loans on the property to be paid off in the transaction,l4.payoffMortgages
+L4. Qualifying the Borrower,E. Credit cards and other debts paid off,L4. Qualifying the Borrower,E. Credit cards and other debts paid off,l4.E
+L4. Qualifying the Borrower,F. Borrower closing costs,L4. Qualifying the Borrower,F. Borrower closing costs (including prepaid and initial escrow payments),l4.closingCosts
+L4. Qualifying the Borrower,G. Discount points,L4. Qualifying the Borrower,G. Discount points,l4.discountPoints
+L4. Qualifying the Borrower,H. Total due from borrower,L4. Qualifying the Borrower,H. Total due from borrower(s) (A through G),l4.H
+L4. Qualifying the Borrower,I. Loan amount,L4. Qualifying the Borrower,I. Loan amount (excluding financed mortgage insurance),l4.I
+L4. Qualifying the Borrower,Financed mortgage insurance,L4. Qualifying the Borrower,Financed mortgage insurance,l4.finMI
+L4. Qualifying the Borrower,J. Other new mortgage loans,L4. Qualifying the Borrower,J. Other new mortgage loans on the property,l4.J
+L4. Qualifying the Borrower,K. Total mortgage loans,L4. Qualifying the Borrower,K. Total mortgage loans (I and J),l4.K
+L4. Qualifying the Borrower,L. Seller credits,L4. Qualifying the Borrower,L. Seller credits,l4.sellerCredits
+L4. Qualifying the Borrower,M. Other credits,L4. Qualifying the Borrower,M. Other credits,l4.M
+L4. Qualifying the Borrower,N. Total credits,L4. Qualifying the Borrower,N. Total credits (L and M),l4.N
+L4. Qualifying the Borrower,Cash from / to the borrower,L4. Qualifying the Borrower,Cash from / to the borrower (H minus K and N),l4.cash
+Continuation Sheet,more space to complete the application,Continuation Sheet,Use if you need more space to complete the application. Name the section and borrower each note refers to.,continuation

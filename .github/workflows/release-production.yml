@@ -1,0 +1,87 @@
+# RELEASE TO PRODUCTION — the only way a change reaches brokers.
+#
+# Who: only the GitHub user named in the repository variable RELEASE_APPROVER (Zach) can run it.
+# How: GitHub → Actions → "Release to production" → Run workflow → type RELEASE → Run.
+# What it does, in order (it stops at the first problem and production stays as it was):
+#   1. Takes exactly what is on the staging branch (what Zach checked on staging).
+#   2. Runs every check and builds it.
+#   3. Puts the new version on Vercel WITHOUT pointing the live address at it yet.
+#   4. Checks the new version's health page.
+#   5. Points the live address at it (vercel promote). Takes seconds; brokers see the new version.
+#   6. Checks the live health page, then records the release on the main branch.
+name: Release to production
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type RELEASE to confirm you approved this on staging"
+        required: true
+      note:
+        description: "What's in this release (plain English, for the record)"
+        required: false
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    if: github.actor == vars.RELEASE_APPROVER && inputs.confirm == 'RELEASE'
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      LOS_PROVIDER: mock
+      ENCOMPASS_CONNECTOR: mock
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: staging
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Staging must contain everything already live (otherwise stop before touching production)
+        run: |
+          git fetch origin main || true
+          if git rev-parse --verify -q origin/main >/dev/null && ! git merge-base --is-ancestor origin/main HEAD; then
+            echo "::error::main has changes that are not on staging. Bring staging up to date first."; exit 1
+          fi
+      - run: npm ci
+      - name: Every check must pass
+        run: npm test
+      - name: Get production settings from Vercel
+        run: npx vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
+      - name: Build for production
+        run: npx vercel build --prod --token "$VERCEL_TOKEN"
+      - name: Upload the new version (not live yet)
+        id: deploy
+        run: |
+          url=$(npx vercel deploy --prebuilt --prod --skip-domain --token "$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "New version uploaded: $url"
+      - name: Health check on the new version
+        run: node scripts/health.mjs "${{ steps.deploy.outputs.url }}" --wait
+      - name: Make it live
+        run: npx vercel promote "${{ steps.deploy.outputs.url }}" --yes --token "$VERCEL_TOKEN"
+      - name: Health check on the live site
+        run: node scripts/health.mjs "${{ vars.PRODUCTION_URL }}" --wait
+      - name: Record the release on main
+        run: git push origin HEAD:main
+      - name: Summary
+        run: |
+          {
+            echo "## Released to production"
+            echo "- Version: $(git rev-parse --short HEAD)"
+            echo "- Released by: ${{ github.actor }}"
+            echo "- Note: ${{ inputs.note }}"
+            echo "- To undo: Actions → Roll back production, or run: npm run rollback"
+          } >> "$GITHUB_STEP_SUMMARY"

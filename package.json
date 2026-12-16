@@ -9,11 +9,18 @@
     "lint": "eslint",
     "test": "vitest run",
     "postinstall": "node scripts/copy-vendor.mjs",
-    "prebuild": "node scripts/copy-vendor.mjs"
+    "prebuild": "node scripts/copy-vendor.mjs",
+    "test:e2e": "playwright test",
+    "sandbox": "node scripts/sandbox.mjs",
+    "sandbox:app": "node scripts/sandbox.mjs --app-only",
+    "health": "node scripts/health.mjs",
+    "rollback": "node scripts/rollback.mjs",
+    "staging": "node scripts/to-staging.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/public-sans": "^5.3.0",
+    "@sentry/nextjs": "^11.27.0",
     "@tesseract.js-data/eng": "^1.0.0",
     "fast-xml-parser": "^5.12.1",
     "jspdf": "^4.2.1",
@@ -26,12 +33,14 @@
     "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "typescript": "^5",
+    "vercel": "^69.2.0",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
