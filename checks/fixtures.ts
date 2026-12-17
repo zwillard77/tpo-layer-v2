@@ -4,6 +4,7 @@ import type { Ctx } from "../lib/domain/pipeline";
 import { S } from "../lib/domain/stages";
 import { MOCK_PARTNER, MOCK_SETTINGS, mockLoans } from "../lib/los/mockEncompass";
 import { mockUrla } from "../lib/los/mockUrla";
+import { estimatedTotal } from "../lib/domain/totalLoan";
 import type { Condition, Loan } from "../lib/los/types";
 import type { Result } from "../lib/domain/actions";
 
@@ -29,6 +30,7 @@ export function approvedLoan(o: Partial<Loan> = {}): Loan {
     ...o,
   } as Loan;
   if (!o.urla) l.urla = mockUrla(l);
+  if (!("totalLoan" in o)) l.totalLoan = { amount: estimatedTotal(l), base: l.amount }; // as Encompass calculated it
   return l;
 }
 

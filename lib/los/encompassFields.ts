@@ -1,7 +1,8 @@
 /**
  * Which Encompass field holds each TPO-layer value, for two-way sync.
  *
- * Every Encompass field ID here is UNVERIFIED until checked against official ICE docs.
+ * Each field records whether ICE's documentation confirms it (checked 2026-12-17, docs/encompass-verification.md).
+ * checks/encompass-verification.test.ts keeps that record honest.
  * The sandbox only ever talks to the mock service (mockEncompassService.ts), so a wrong ID can't
  * touch a real loan; the real adapter must re-check each one before it goes live.
  */
@@ -17,10 +18,19 @@ import { STAGES } from "../domain/stages";
 export type FieldOwner = "TPO layer" | "Encompass";
 export const URLA_OWNER: FieldOwner = "TPO layer";
 
+export interface FieldCheck {
+  status: "confirmed" | "changed" | "open"; // confirmed = ICE's docs say so; changed = docs show a better way; open = needs a sandbox or a decision
+  source?: string;                           // the ICE document that says so (its file or page name; the full link is in docs/encompass-verification.md)
+  note?: string;
+}
+
 export interface FieldMapEntry {
-  id: string;         // Encompass field ID (UNVERIFIED)
+  id: string;         // Encompass field ID (see check)
+  check: FieldCheck;
   label: string;      // plain-English name, used in the activity log
   owner: FieldOwner;
+  /** "fromEncompass": Encompass calculates it; TPO Layer reads it and never sends it. Default: both ways. */
+  direction?: "fromEncompass";
   read: (l: Loan) => string;
   write: (l: Loan, value: string, today: string) => Loan;
 }
@@ -28,13 +38,25 @@ export interface FieldMapEntry {
 const optional = (v: string) => (v ? v : undefined);
 
 export const FIELD_MAP: FieldMapEntry[] = [
-  { id: "1109", label: "Loan amount", owner: "TPO layer", read: (l) => String(l.amount), write: (l, v) => ({ ...l, amount: Number(v) }) },
-  { id: "3", label: "Note rate", owner: "TPO layer", read: (l) => String(l.rate), write: (l, v) => ({ ...l, rate: Number(v) }) },
-  { id: "748", label: "Closing date", owner: "TPO layer", read: (l) => l.closing ?? "", write: (l, v) => ({ ...l, closing: optional(v) }) },
-  { id: "762", label: "Lock expiration date", owner: "Encompass", read: (l) => l.lockExpires ?? "", write: (l, v) => ({ ...l, lockExpires: optional(v) }) },
+  { id: "1109", label: "Loan amount", owner: "TPO layer",
+    check: { status: "confirmed", source: "RelNotesBanker-142.pdf", note: "Base / Borrower Requested Loan Amount. Two-way." }, read: (l) => String(l.amount), write: (l, v) => ({ ...l, amount: Number(v) }) },
+  {
+    // Encompass calculates this (base + financed MIP/funding fee/guarantee fee). Read-only here (Zach, 2026-12-17).
+    id: "2", label: "Total loan amount", owner: "Encompass", direction: "fromEncompass",
+    check: { status: "confirmed", source: "ICJPMCAdd.pdf", note: "Note Amount / Total Loan Amount. Calculated by Encompass; never sent." },
+    read: (l) => (l.totalLoan ? String(l.totalLoan.amount) : ""), write: (l) => l, // applied by the sync with its base amount, see sync.ts
+  },
+  { id: "3", label: "Note rate", owner: "TPO layer",
+    check: { status: "confirmed", source: "RelNotes-ECS-Sept182014.pdf" }, read: (l) => String(l.rate), write: (l, v) => ({ ...l, rate: Number(v) }) },
+  { id: "763", label: "Estimated closing date", owner: "TPO layer",
+    check: { status: "confirmed", source: "RelNotesBanker-14204.pdf", note: "Estimated Closing Date. The broker's scheduled closing syncs here (Zach, 2026-12-17); the actual Closing Date (748) is Encompass's." }, read: (l) => l.closing ?? "", write: (l, v) => ({ ...l, closing: optional(v) }) },
+  { id: "762", label: "Lock expiration date", owner: "Encompass",
+    check: { status: "confirmed", source: "RelNotesBroker-151.pdf" }, read: (l) => l.lockExpires ?? "", write: (l, v) => ({ ...l, lockExpires: optional(v) }) },
   {
     // Encompass milestones map onto the TPO stages in lib/domain/stages.ts.
-    id: "Log.MS.CurrentMilestone", label: "Loan status", owner: "Encompass", read: (l) => STAGES[l.stage].name,
+    id: "Log.MS.CurrentMilestone", label: "Loan status", owner: "Encompass",
+    check: { status: "changed", source: "get-all-milestones",
+      note: "Not a documented field. The real connector reads the Milestones API, and milestone names are set per lender, so the milestone → stage mapping must be a lender setting." }, read: (l) => STAGES[l.stage].name,
     write: (l, v, today) => {
       const stage = STAGES.findIndex((s) => s.name === v);
       if (stage < 0 || stage === l.stage) return l;

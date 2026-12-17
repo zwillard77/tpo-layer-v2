@@ -11,12 +11,13 @@
  * refuses adding or removing borrowers. It can also be switched "offline" to act like an outage.
  * Records are always handed out as copies, so nothing changes in the TPO layer unless it syncs.
  *
- * Seeded from synthetic SBX- loans only. Field IDs: see encompassFields.ts (UNVERIFIED).
+ * Seeded from synthetic SBX- loans only. Field IDs and their check status: see encompassFields.ts.
  */
 import type { CondStatus, Loan } from "./types";
 import { FIELD_MAP, fieldById } from "./encompassFields";
 import { setPath } from "../domain/urla";
 import { chatThread, toLogEntry } from "../domain/chat";
+import { estimatedTotal } from "../domain/totalLoan";
 import { EncompassFileLocked, EncompassUnavailable, type EncCondition, type EncompassChange, type EncompassSnapshot, type EncompassUpdate, type FileLock } from "./connector/types";
 
 export type EncRecord = EncompassSnapshot;
@@ -48,6 +49,12 @@ const copy = <T>(x: T): T => structuredClone(x);
 
 export function createMockEncompassService(seed: Loan[]): MockEncompassService {
   for (const l of seed) if (!l.id.startsWith("SBX-")) throw new Error(`Mock Encompass only holds synthetic SBX- loans, not ${l.id}`);
+  // Encompass calculates the total loan amount (field 2) from the base amount (1109) and the loan's financed fee.
+  const finPct = new Map(seed.map((l) => [l.id, l.amount ? (estimatedTotal(l) - l.amount) / l.amount : 0]));
+  const calcTotal = (r: { loanId: string; fields: Record<string, string> }) => {
+    const base = Number(r.fields["1109"]);
+    r.fields["2"] = String(base + Math.round(base * (finPct.get(r.loanId) ?? 0)));
+  };
   const store = new Map<string, EncRecord>(seed.map((l) => [l.id, {
     loanId: l.id,
     fields: Object.fromEntries(FIELD_MAP.map((f) => [f.id, f.read(l)])),
@@ -56,6 +63,7 @@ export function createMockEncompassService(seed: Loan[]): MockEncompassService {
     conversationLog: chatThread(l).map(toLogEntry), // messages already on the sample loans started out in Encompass
     version: 0,
   }]));
+  store.forEach(calcTotal);
   const feed: ChangeEvent[] = [];
   const locks = new Map<string, FileLock>();
   let v = 0;
@@ -91,8 +99,10 @@ export function createMockEncompassService(seed: Loan[]): MockEncompassService {
       const changed: string[] = [];
       for (const [id, val] of Object.entries(u.fields ?? {})) {
         if (!fieldById(id)) throw new Error(`Unknown Encompass field ${id}`);
+        if (id === "2") throw new Error("Field 2 (total loan amount) is calculated by Encompass; TPO Layer must not send it.");
         if (r.fields[id] !== val) { r.fields[id] = val; changed.push(id); }
       }
+      if (changed.includes("1109")) { calcTotal(r); changed.push("2"); }
       if (u.urla) { r.urla = copy(u.urla); changed.push("URLA"); }
       const have = new Set((r.conversationLog ??= []).map((e) => e.key));
       const fresh = (u.conversationLog ?? []).filter((e) => !have.has(e.key));
@@ -117,7 +127,8 @@ export function createMockEncompassService(seed: Loan[]): MockEncompassService {
     editField(loanId, fieldId, value) {
       if (!fieldById(fieldId)) throw new Error(`Unknown Encompass field ${fieldId}`);
       const r = rec(loanId);
-      r.fields[fieldId] = value;
+      r.fields[fieldId] = value;                    // editing "2" directly = a lender overriding the total by hand
+      if (fieldId === "1109") calcTotal(r);
       return log(r, "Encompass user", [fieldId]);
     },
     editUrla(loanId, path, value) {

@@ -56,9 +56,10 @@ The owner's value is kept and the conflict is logged. If the TPO layer wins, its
 | Data | Owner | Why |
 |---|---|---|
 | 1003 (all fields) | TPO layer | The partner enters it |
-| Loan amount (1109*) | TPO layer | The broker structures and prices the loan |
+| Base loan amount (1109) | TPO layer | The broker structures and prices the loan |
+| Total loan amount (2) | Encompass | Encompass calculates it (base + financed MIP / funding fee / guarantee fee). TPO Layer reads it, never sends it, and shows its own estimate while it updates (Zach, 2026-12-17) |
 | Note rate (3*) | TPO layer | Comes from the broker's pricing and lock |
-| Closing date (748*) | TPO layer | The broker schedules closing |
+| Closing date → Estimated Closing Date (763) | TPO layer | The broker schedules closing; the actual Closing Date (748) stays Encompass's (Zach, 2026-12-17) |
 | Lock expiration (762*) | Encompass | Lock desk decision |
 | Loan status / milestone | Encompass | Lender workflow |
 | Condition submitted | TPO layer | Only the partner submits |

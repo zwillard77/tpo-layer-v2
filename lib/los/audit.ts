@@ -53,6 +53,7 @@ function leaves(v: unknown, path: string, out: Map<string, string>) {
 function label(l: Loan, path: string): string {
   if (path.startsWith("urla.")) return `1003 ${fieldLabel(l, path.slice(5))}`;
   if (path === "stage") return "Loan status";
+  if (path === "totalLoan.amount") return "Total loan amount (from Encompass)";
   const chat = path.match(/^chat\.(\d+)\.(\w+)/);
   if (chat) return `Chat message ${+chat[1] + 1}: ${chat[2]}`;
   const cond = path.match(/^conditions\.(\d+)\.(\w+)/);
@@ -73,7 +74,7 @@ export function describeChanges(before: Loan, after: Loan): AuditChange[] {
   const { activity: _x, ...restA } = before; const { activity: _y, ...restB } = after;
   void _x; void _y;
   leaves(restA, "", a); leaves(restB, "", b);
-  const paths = [...new Set([...a.keys(), ...b.keys()])].filter((p) => a.get(p) !== b.get(p) && !/^stageEntered\./.test(p));
+  const paths = [...new Set([...a.keys(), ...b.keys()])].filter((p) => a.get(p) !== b.get(p) && !/^stageEntered\./.test(p) && p !== "totalLoan.base");
   const out = paths.slice(0, MAX_CHANGES).map((p) => ({ field: label(after, p), from: show(p, a.get(p), before), to: show(p, b.get(p), after) }));
   if (paths.length > MAX_CHANGES) out.push({ field: `…and ${paths.length - MAX_CHANGES} more fields`, from: "", to: "" });
   return out;

@@ -8,7 +8,7 @@ export interface FileLock {
   userName?: string;   // full name of the Encompass user holding the lock, when the API gives it
   userId?: string;
   userType?: string;   // Internal, External, Virtual
-  role?: string;       // the holder's Encompass persona, e.g. "Underwriter" (connector looks it up; UNVERIFIED for the real API)
+  role?: string;       // the holder's Encompass persona, e.g. "Underwriter" (users API with entities=Personas; response field names UNVERIFIED)
   lockType: "exclusive" | "shared";
   restricted?: boolean; // shared lock that blocks some operations (adding/removing borrowers) while open in Encompass desktop
   since?: string;      // ISO timestamp

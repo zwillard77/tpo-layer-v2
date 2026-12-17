@@ -9,7 +9,7 @@ export function createMockConnector(service: MockEncompassService, opts: { lockI
   const lockInfo = opts.lockInfo ?? true;
   /** An API that won't say who holds a lock gives only the lock type. */
   const visible = (l: FileLock | null): FileLock | null => (!l || lockInfo ? l : { lockType: l.lockType, restricted: l.restricted });
-  // The real connector must fill in `role` by looking up the lock holder's Encompass persona (UNVERIFIED which API).
+  // The real connector fills in `role` from the lock holder's Encompass personas (GET /encompass/v3/users/{userId}?entities=Personas).
   return {
     name: "mock",
     supportsLockInfo: lockInfo,

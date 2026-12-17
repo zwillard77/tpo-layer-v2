@@ -784,3 +784,5 @@ table.signers{margin-top:8px} table.signers td{vertical-align:middle}
 .chatsend{display:flex;gap:8px;align-items:flex-end}.chatsend textarea{flex:1;resize:vertical;min-height:44px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 .chatclosed{margin:0}
 .chatnew{display:inline-block;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:0 7px}
+.totalwarn{display:block;margin-top:6px;font-size:12.5px;line-height:1.4;color:#8a4b00;background:#fff4e0;border:1px solid #f0c36d;border-radius:8px;padding:6px 8px}
+@media (prefers-color-scheme:dark){.totalwarn{color:#ffd28a;background:#3a2a10;border-color:#7a5a20}}
