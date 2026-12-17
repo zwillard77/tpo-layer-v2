@@ -11,7 +11,7 @@
  * refuses adding or removing borrowers. It can also be switched "offline" to act like an outage.
  * Records are always handed out as copies, so nothing changes in the TPO layer unless it syncs.
  *
- * Seeded from synthetic SBX- loans only. Field IDs: see encompassFields.ts (UNVERIFIED).
+ * Seeded from synthetic SBX- loans only. Field IDs and their check status: see encompassFields.ts.
  */
 import type { CondStatus, Loan } from "./types";
 import { FIELD_MAP, fieldById } from "./encompassFields";

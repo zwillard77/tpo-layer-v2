@@ -14,7 +14,12 @@ import type { CondStatus, Urla } from "../types";
 import type { FileLock } from "../../domain/syncStatus";
 export type { FileLock };
 
-/** One entry in the loan's Encompass conversation log: a copy of a TPO Layer chat message. Where the API keeps it: UNVERIFIED. */
+/**
+ * One entry in the loan's Encompass conversation log: a copy of a TPO Layer chat message.
+ * Confirmed (ICE docs, 2026-12-17): PATCH /encompass/v3/loans/{loanId}/conversationlogs?action=add with name, company, email,
+ * phone, comments. Encompass sets the entry's date itself, so the real connector puts the chat time and sender in `comments`,
+ * and there is no field for our key: TPO Layer tracks what it copied (baseline.chatSent).
+ */
 export interface EncLogEntry { key: string; at: string; from: string; role: string; text: string; about?: string }
 
 /** A condition as Encompass holds it. */
@@ -29,7 +34,10 @@ export interface EncompassSnapshot {
   conditions: EncCondition[];
   /** Copies of TPO Layer chat messages (Zach, 2026-12-16: chat is copied to the Encompass conversation log). */
   conversationLog?: EncLogEntry[];
-  /** The latest underwriting condition sheet (where Encompass keeps it: UNVERIFIED). A new id = a new sheet was issued. */
+  /**
+   * The latest underwriting condition sheet. A new id = a new sheet was issued. UNVERIFIED: best candidate is the
+   * Enhanced Conditions "publishConditions" webhook event (ICE docs, 2026-12-17); needs a sandbox test and the lender's process.
+   */
   conditionSheet?: { id: string; issuedAt: string; by?: string };
 }
 
@@ -54,7 +62,9 @@ export interface EncompassConnector {
   /**
    * Who has the loan file locked right now, or null. Read-only: looking never changes the lock.
    * Must include the holder's role (Encompass persona) when it can, because an underwriter's lock locks the
-   * whole file in the TPO layer (product rule 8). The real connector gets it from the Encompass users/personas API (UNVERIFIED).
+   * whole file in the TPO layer (product rule 8). Confirmed path (ICE docs, 2026-12-17): list the loan's locks with
+   * GET /encompass/v3/resourceLocks?resourceType=loan&resourceId={loanGuid}, then the holder's personas with
+   * GET /encompass/v3/users/{userId}?entities=Personas. Response field names are UNVERIFIED until a sandbox test.
    */
   getFileLock(loanId: string): Promise<FileLock | null>;
   // There is deliberately NO unlock, release or force-release method. The TPO layer never takes a lock away from an Encompass user.

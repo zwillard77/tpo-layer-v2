@@ -4,7 +4,8 @@
  * Today the data comes from mockEncompass (synthetic loans). In Stage 3 an Encompass adapter
  * maps ICE API fields into this same shape, so screens and rules don't change.
  *
- * Encompass field IDs in comments are UNVERIFIED until checked against official ICE docs.
+ * Encompass field IDs in comments were checked against ICE's documentation on 2026-12-17 (docs/encompass-verification.md).
+ * Anything marked UNVERIFIED has not been confirmed yet.
  */
 import type { ISODate } from "../domain/calendar";
 
@@ -49,18 +50,18 @@ export interface IcdRequirements {
 }
 
 export interface Loan {
-  id: string;            // loan number (364, UNVERIFIED)
-  borrower: string;      // display name (4000/4002, UNVERIFIED)
-  channel: Channel;      // (2626, UNVERIFIED)
-  purpose: Purpose;      // (19, UNVERIFIED)
+  id: string;            // loan number (364, confirmed)
+  borrower: string;      // display name (first/last name 4000/4002, confirmed)
+  channel: Channel;      // (Loan Channel 2626, confirmed)
+  purpose: Purpose;      // (Loan Purpose 19, confirmed)
   program: string;
-  amount: number;        // (1109, UNVERIFIED)
-  rate: number;          // note rate % (3, UNVERIFIED)
+  amount: number;        // (1109 base loan amount, confirmed; total loan amount incl. financed MI/UFMIP is 2: open question)
+  rate: number;          // note rate % (3, confirmed)
   loanOfficer: string;
   stage: number;         // index into STAGES (lender milestones mapped to TPO stages)
   stageEntered: ISODate[]; // date the loan entered each stage up to the current one
-  closing?: ISODate;     // (748, UNVERIFIED)
-  lockExpires?: ISODate; // (762, UNVERIFIED)
+  closing?: ISODate;     // (748 Closing Date, confirmed; 763 Estimated Closing Date may fit a scheduled closing better: open question)
+  lockExpires?: ISODate; // (Lock Expires 762, confirmed)
   appraisalDue?: ISODate;
   appraisalReceived?: ISODate;
   cdSent?: ISODate;

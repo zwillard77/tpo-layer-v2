@@ -40,7 +40,7 @@ Zach is the product owner. He is an expert in wholesale mortgage operations, not
 - **All loan data goes through `/lib/los`** (the `LosClient` interface in `lib/los/types.ts`). Today `LOS_PROVIDER=mock`. Nothing else reads loan data directly.
 - **Every Encompass call goes through the one connector** (`lib/los/connector/`, interface `EncompassConnector`). Only `lib/los` may use it; the sync engine (`lib/los/sync.ts`) knows it only by its interface. Swapping Encompass systems = one new connector file + one setting (`ENCOMPASS_CONNECTOR`, today only `mock`). The connector has no unlock or release method, on purpose.
 - **Business rules live in `/lib/domain`** (and `/lib/pricing`, `/lib/compliance`, `/lib/fees`, `/lib/docs`) as pure functions: loan + context in, answer out. Screens only display what the rules return.
-- Encompass field IDs stay marked **UNVERIFIED** until checked against official ICE docs.
+- Encompass field IDs and API assumptions are checked against official ICE docs and recorded in `docs/encompass-verification.md` (and on each field in `lib/los/encompassFields.ts`). Anything not confirmed there stays marked **UNVERIFIED**. Never mark something confirmed without an ICE source.
 - Tests sit next to the code as `*.test.ts`. The product-rule checks live in `checks/`. Browser walk-throughs live in `e2e/`. Specs live in `specs/`.
 
 ## Definition of done
@@ -67,6 +67,7 @@ A change is done only when all of these are true:
 | Reliability: staging/production, approval-only releases, rollback, error tracking, mainstream tools | `checks/environments.test.ts` |
 | Reliability: audit log of every loan change | `checks/audit-log.test.ts` |
 | Reliability: business alerts | `checks/business-alerts.test.ts` |
+| Encompass assumptions checked against ICE docs | `checks/encompass-verification.test.ts` (record: `docs/encompass-verification.md`) |
 
 ## The agents
 Defined in `.claude/agents/`. Each reads this file first.
