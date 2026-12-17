@@ -15,6 +15,7 @@ import type { Loan } from "./types";
 import { registerLoan, replay, runAction, type ActionRecord, type LoanAction, type Result } from "../domain/actions";
 import type { NewLoanDraft } from "./register";
 import type { Ctx } from "../domain/pipeline";
+import { withEncompassTotal } from "./mockEncompass";
 
 const KEY = "tpo-layer-actions-v1";
 const EMPTY: ActionRecord[] = [];
@@ -54,7 +55,7 @@ export interface LosSession {
 export function useMockLosSession(base: Loan[]): LosSession {
   // The server render has no saved changes; the browser fills them in right after loading.
   const records = useSyncExternalStore(subscribe, read, () => EMPTY);
-  const loans = useMemo(() => (records.length ? replay(base, records) : base), [base, records]);
+  const loans = useMemo(() => (records.length ? replay(base, records) : base).map(withEncompassTotal), [base, records]);
 
   const act = useCallback((loanId: string, action: LoanAction, ctx: Ctx): Result => {
     const current = loans.find((l) => l.id === loanId);
@@ -62,7 +63,7 @@ export function useMockLosSession(base: Loan[]): LosSession {
     const r = runAction(current, action, ctx);
     if (!r.ok) return r;
     write([...read(), r.record!]);
-    return { ok: true, loan: r.loan, note: r.note };
+    return { ok: true, loan: withEncompassTotal(r.loan), note: r.note };
   }, [loans]);
 
   const register = useCallback((draft: NewLoanDraft, ctx: Ctx): Result => {

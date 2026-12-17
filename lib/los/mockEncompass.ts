@@ -9,6 +9,7 @@ import type { SideType, Condition, CondStatus, Loan, LosClient, LenderSettings, 
 import { addDays, deskBiz, prevOk, stepBack, stepFwd, toDate, tridBiz, ymd } from "../domain/calendar";
 import { S, STAGES } from "../domain/stages";
 import { mockUrla } from "./mockUrla";
+import { estimatedTotal } from "../domain/totalLoan";
 import { sampleFees } from "../domain/fees";
 import { mockDocs } from "./mockDocs";
 import { mockPackages } from "./mockPackages";
@@ -182,6 +183,7 @@ function build(spec: Spec, i: number, today: Date): Loan {
     pricing: { lockDays: 30, comp: "LPC", ami100: false, escrowWaived: false, areaLimit: "", fhaAreaLimit: "", vaEligible: false, usdaEligible: false },
   };
   loan.urla = mockUrla(loan);
+  loan.totalLoan = { amount: estimatedTotal(loan), base: loan.amount }; // as Encompass would have calculated it
   loan.fees = sampleFees(loan, spec.borrower === "Ethan Brooks"); // Ethan's origination fee pushes points and fees over the QM limit
   // credit: the report pulled at application (some sample loans have older reports, close to expiring)
   {
@@ -223,3 +225,10 @@ export function createMockEncompass(getToday: () => Date): LosClient {
   };
 }
 
+
+/**
+ * Browser sandbox only (no Encompass behind the screens): act as if Encompass recalculated the total loan amount
+ * the moment the base amount changed. The real flow (estimate until Encompass answers) lives in lib/los/sync.ts.
+ */
+export const withEncompassTotal = (l: Loan): Loan =>
+  l.totalLoan?.base === l.amount ? l : { ...l, totalLoan: { amount: estimatedTotal(l), base: l.amount } };

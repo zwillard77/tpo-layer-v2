@@ -12,10 +12,11 @@ import { OCCUPANCIES, PROP_TYPES, PURPOSES, type Occupancy, type PropType, type 
 import { TXNS, TXN_LABEL, type Txn } from "@/lib/pricing/basis";
 import { subFinRows, type PricingFact } from "@/lib/pricing/facts";
 import { defaultConfig, type PricingConfig } from "@/lib/pricing/config";
-import { adjustments, basePrice, eligibility, ladder, lpcPctFor, quote, settingsFor, ratios, search, totalLoan, type Quote } from "@/lib/pricing/engine";
+import { adjustments, basePrice, eligibility, ladder, lpcPctFor, quote, settingsFor, ratios, search, type Quote } from "@/lib/pricing/engine";
 import { productById } from "@/lib/pricing/products";
 import { isFirstTimeBuyer, scenarioFromLoan } from "@/lib/pricing/scenario";
 import { complianceOf } from "./LoanCompliance";
+import { totalLoanView } from "@/lib/domain/totalLoan";
 import CashToClose from "./CashToClose";
 
 type Act = (a: LoanAction) => boolean;
@@ -164,8 +165,17 @@ export default function LoanPricing({ loan: l, ctx, act, go }: { loan: Loan; ctx
                 onBlur={(e) => { const v = Math.round(Number(e.target.value.replace(/[^0-9.]/g, ""))); if (v && v !== l.amount) act({ type: "setLoanAmount", amount: v }); }}
                 onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} /></span>
           </Input>
-          <Input label="Total loan amount" hint={totalLoan(s, p) > l.amount ? `Includes ${usd(totalLoan(s, p) - l.amount)} financed ${p.type === "FHA" ? "upfront MIP" : p.type === "VA" ? "funding fee" : "guarantee fee"}` : "Nothing financed"}>
-            <input value={usd(totalLoan(s, p))} readOnly tabIndex={-1} /></Input>
+          {(() => {
+            // Encompass calculates the total loan amount; TPO Layer shows its figure, or an estimate while it updates (lib/domain/totalLoan.ts).
+            const tv = totalLoanView(l), financed = tv.amount - l.amount;
+            const what = p.type === "FHA" ? "upfront MIP" : p.type === "VA" ? "funding fee" : "guarantee fee";
+            return (
+              <Input label="Total loan amount" hint={`${tv.label} · ${financed > 0 ? `includes ${usd(financed)} financed ${what}` : "nothing financed"}`}>
+                <input value={usd(tv.amount)} readOnly tabIndex={-1} aria-label="Total loan amount" data-source={tv.source} />
+                {tv.warning && <span className="totalwarn" role="alert">{tv.warning}</span>}
+              </Input>
+            );
+          })()}
           <Input label="Lock period"><select value={lockDays} disabled={!editable} onChange={(e) => set("lockDays", +e.target.value)}>
             {c.lock.days.map((d) => <option key={d} value={d}>{d} days ({sign(settingsFor(c, p).lockAdj[d] ?? 0)})</option>)}</select></Input>
           {l.channel === "Wholesale" && <Input label="Broker compensation"><select value={l.pricing.comp} disabled={!editable} onChange={(e) => set("comp", e.target.value)}>

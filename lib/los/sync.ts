@@ -78,7 +78,8 @@ const keepPendingUpload = (local: Condition | undefined, enc: EncCondition) =>
 
 /** What the TPO layer has that Encompass doesn't yet. */
 export function pendingUpdate(loan: Loan, base: Baseline): EncompassUpdate | null {
-  const fields = Object.fromEntries(FIELD_MAP.filter((f) => f.read(loan) !== base.fields[f.id]).map((f) => [f.id, f.read(loan)]));
+  // Fields Encompass calculates (total loan amount) are never sent.
+  const fields = Object.fromEntries(FIELD_MAP.filter((f) => f.direction !== "fromEncompass" && f.read(loan) !== base.fields[f.id]).map((f) => [f.id, f.read(loan)]));
   const urla = urlaChanges(base.urla, loan.urla).length ? loan.urla : undefined;
   const conditions = loan.conditions
     .filter((c) => c.status === "Submitted" && (base.conditions[c.id]?.status !== "Submitted" || base.conditions[c.id]?.docs !== c.docs.length))
@@ -86,6 +87,15 @@ export function pendingUpdate(loan: Loan, base: Baseline): EncompassUpdate | nul
   const sent = new Set(base.chatSent ?? []);
   const conversationLog = chatThread(loan).filter((m) => !sent.has(m.key)).map(toLogEntry); // chat → Encompass conversation log
   return Object.keys(fields).length || urla || conditions.length || conversationLog.length ? { fields, urla, conditions, conversationLog } : null;
+}
+
+/** Encompass's total loan amount (field 2) and the base amount (1109) it was calculated for. */
+function takeTotal(loan: Loan, snap: { fields: Record<string, string> }): { loan: Loan; amountChanged: boolean } {
+  const amt = snap.fields["2"], base = snap.fields["1109"];
+  if (!amt || !base) return { loan, amountChanged: false };
+  const t = { amount: Number(amt), base: Number(base) };
+  if (loan.totalLoan?.amount === t.amount && loan.totalLoan?.base === t.base) return { loan, amountChanged: false };
+  return { loan: { ...loan, totalLoan: t }, amountChanged: loan.totalLoan?.amount !== t.amount };
 }
 
 export function createSyncEngine(o: { store: TpoStore; connector: EncompassConnector; clock: SyncClock; settings?: Partial<SyncSettings> }): SyncEngine {
@@ -103,7 +113,9 @@ export function createSyncEngine(o: { store: TpoStore; connector: EncompassConne
     if (!update) { store.put(loanId, { ...rec, sync: { kind: "synced", at: now } }); return; }
     try {
       const { version } = await connector.pushUpdate(loanId, update);
-      store.put(loanId, { ...rec, baseline: baselineOf(rec.loan, version), sync: { kind: "synced", at: clock.now() } });
+      // Read back what Encompass calculated from our change (total loan amount): it doesn't announce changes we caused.
+      const loan = await readBackTotal(loanId, rec.loan);
+      store.put(loanId, { ...rec, loan, baseline: baselineOf(loan, version), sync: { kind: "synced", at: clock.now() } });
     } catch (e) {
       const attempts = ("attempts" in rec.sync ? rec.sync.attempts : 0) + 1;
       let sync: SyncState;
@@ -120,6 +132,19 @@ export function createSyncEngine(o: { store: TpoStore; connector: EncompassConne
     }
   }
 
+  /** Take Encompass's current total loan amount for a loan, with activity and audit if it changed. Encompass not answering: keep ours. */
+  async function readBackTotal(loanId: string, loan: Loan): Promise<Loan> {
+    const snap = await connector.getLoan(loanId).catch(() => null);
+    if (!snap) return loan;
+    const t = takeTotal(loan, snap);
+    if (!t.amountChanged) return t.loan;
+    const now = clock.now(), text = `Encompass calculated the total loan amount: $${t.loan.totalLoan!.amount.toLocaleString("en-US")}`;
+    const next = { ...t.loan, activity: [...t.loan.activity, { at: new Date(now).toISOString(), text }] };
+    store.addAudit({ id: auditId(now), loanId, at: now, who: { name: "Encompass (calculated)", role: "Lender system" }, source: "Encompass",
+      action: "Encompass recalculated the total loan amount", changes: describeChanges(loan, next) });
+    return next;
+  }
+
   /** Mark a loan as having changes Encompass doesn't have yet, keeping the original wait start. */
   const markPending = (rec: LoanRecord): LoanRecord =>
     rec.sync.kind === "synced" ? { ...rec, sync: { kind: "sending", since: clock.now() } } : rec;
@@ -132,12 +157,17 @@ export function createSyncEngine(o: { store: TpoStore; connector: EncompassConne
       store.addConflict({ loanId: loan.id, field, tpoValue, encompassValue, kept, at: now });
 
     for (const f of FIELD_MAP) {
+      if (f.direction === "fromEncompass") continue;                // handled below
       const enc = snap.fields[f.id], was = base.fields[f.id], local = f.read(loan);
       if (enc === undefined || enc === was) continue;           // Encompass didn't change it
       if (local === was || local === enc) { loan = f.write(loan, enc, dayOf(now)); changed.push(f.label); continue; }
       conflict(f.label, local, enc, f.owner);                    // both changed it
       if (f.owner === "Encompass") { loan = f.write(loan, enc, dayOf(now)); changed.push(f.label); }
     }
+
+    const t = takeTotal(loan, snap);
+    if (t.amountChanged) changed.push("Total loan amount");
+    loan = t.loan;
 
     const encUrla = urlaChanges(base.urla, snap.urla);
     if (encUrla.length) {
@@ -277,6 +307,11 @@ export function createSyncEngine(o: { store: TpoStore; connector: EncompassConne
         if (r.sync.kind === "encompass-down") await send(id, true);
       }
       await engine.flush();
+      // Backup: any total still calculated for an old base amount gets read again (e.g. if the read-back failed).
+      if (reachable) for (const id of store.ids()) {
+        const r = store.get(id)!;
+        if (r.sync.kind === "synced" && r.loan.totalLoan?.base !== r.loan.amount) store.put(id, { ...r, loan: await readBackTotal(id, r.loan) });
+      }
     },
 
     syncState: (id) => store.get(id)?.sync,

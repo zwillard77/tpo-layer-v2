@@ -55,12 +55,14 @@ export interface Loan {
   channel: Channel;      // (Loan Channel 2626, confirmed)
   purpose: Purpose;      // (Loan Purpose 19, confirmed)
   program: string;
-  amount: number;        // (1109 base loan amount, confirmed; total loan amount incl. financed MI/UFMIP is 2: open question)
+  amount: number;        // base loan amount (1109, confirmed); TPO Layer owns it
+  /** Total loan amount as Encompass calculated it (field 2, read-only here), and the base amount it was calculated for. */
+  totalLoan?: { amount: number; base: number };
   rate: number;          // note rate % (3, confirmed)
   loanOfficer: string;
   stage: number;         // index into STAGES (lender milestones mapped to TPO stages)
   stageEntered: ISODate[]; // date the loan entered each stage up to the current one
-  closing?: ISODate;     // (748 Closing Date, confirmed; 763 Estimated Closing Date may fit a scheduled closing better: open question)
+  closing?: ISODate;     // scheduled closing → Encompass Estimated Closing Date (763, confirmed; Zach 2026-12-17). Actual Closing Date 748 is not synced.
   lockExpires?: ISODate; // (Lock Expires 762, confirmed)
   appraisalDue?: ISODate;
   appraisalReceived?: ISODate;
