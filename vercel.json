@@ -1,11 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
   "git": {
     "deploymentEnabled": {
       "main": false
     }
   },
   "crons": [
-    { "path": "/api/ops/check", "schedule": "*/5 * * * *" }
+    {
+      "path": "/api/ops/check",
+      "schedule": "*/5 * * * *"
+    }
   ]
 }
