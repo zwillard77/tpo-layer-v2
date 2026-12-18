@@ -41,6 +41,9 @@ describe("production changes only with Zach's approval", () => {
   it("pushing to main does not deploy production by itself", () => {
     expect(JSON.parse(read("vercel.json")).git.deploymentEnabled.main).toBe(false);
   });
+  it("Vercel builds it as a Next.js app (the preview's Vite setup once made it look for a 'dist' folder)", () => {
+    expect(JSON.parse(read("vercel.json")).framework).toBe("nextjs");
+  });
   it("the release button only runs for the named approver, after typing RELEASE", () => {
     expect(release).toMatch(/workflow_dispatch/);
     expect(release).toMatch(/if: github\.actor == vars\.RELEASE_APPROVER && inputs\.confirm == 'RELEASE'/);
