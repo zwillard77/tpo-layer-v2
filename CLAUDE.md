@@ -115,3 +115,4 @@ One line per lesson: what went wrong, and the rule that prevents it. Newest last
 - 2026-12-16 e2e: Playwright selectOption can't match an option label by pattern → pick options by their text with the pick() helper in e2e/loan-chat.spec.ts.
 - 2026-12-17 checks: the test loan in checks/fixtures.ts had no Encompass total, so the first sync looked like a change → test loans must start the way Encompass would have them (approvedLoan() now carries totalLoan).
 - 2026-12-17 e2e: a walk-through tried to edit the loan amount on a rate-locked sample loan (read-only by design) → every FHA/VA sample loan is locked; prove amount changes in checks/ with the sync engine, or use an unlocked conventional loan.
+- 2026-12-17 deploy: the first staging build failed with "No Output Directory named dist", because Vercel guessed Vite from the preview tool → vercel.json names the framework (nextjs) and checks/environments.test.ts guards it.
