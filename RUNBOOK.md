@@ -16,15 +16,15 @@ Commands go in a terminal opened in the project folder (on a Mac: Terminal; on W
 
 ## Addresses
 
-Fill these in once the accounts exist (see "One-time setup").
+Set up 2026-12-17.
 
 | What | Address |
 |---|---|
-| Production (brokers use this) | `PRODUCTION_URL` = _to be set_ |
-| Staging (you check changes here first) | `STAGING_URL` = _to be set_ |
+| Production (brokers use this) | https://tpo-layer-v2.vercel.app (`PRODUCTION_URL`) |
+| Staging (you check changes here first) | https://tpo-layer-v2-staging.vercel.app (`STAGING_URL`) |
 | Health page | add `/api/health` to either address |
 | Code and release buttons | GitHub → `zwillard77/tpo-layer-v2` → **Actions** |
-| Hosting | vercel.com → project `tpo-layer` |
+| Hosting | vercel.com → team TPO → project `tpo-layer-v2` |
 | Error tracking, uptime, alert emails | sentry.io → project `tpo-layer` |
 
 ---
@@ -149,7 +149,7 @@ Give them all of this:
 
 ## One-time setup (with a helper or developer, about 1–2 hours)
 
-Nothing here is done yet. Each item needs an account in your name.
+Done 2026-12-17: GitHub repo with `main` and `staging`, its Actions secrets and variables; Vercel Pro project `tpo-layer-v2` with a staging environment, both addresses, and the settings below. Still to do: Sentry (item 3). Each item needs an account in your name.
 
 **1. GitHub (free)**
 - Create the empty private repo `zwillard77/tpo-layer-v2` and push this code to it (a `main` and a `staging` branch).
@@ -159,7 +159,7 @@ Nothing here is done yet. Each item needs an account in your name.
 
 **2. Vercel (hosting)**
 - **Plan:** Hobby is free but only for personal, non-commercial use, and it runs scheduled jobs only once a day. A broker portal needs **Pro** (paid). **This needs your approval.**
-- Import the GitHub repo as project `tpo-layer`.
+- Import the GitHub repo as project `tpo-layer-v2`.
 - **Staging:** on Pro, Settings → Environments → create **staging** tracking the `staging` branch, with its own address (e.g. `staging.<your domain>`). On Hobby: give the `staging` branch a domain under Settings → Domains.
 - **Settings for each environment:**
 
